@@ -1,0 +1,17 @@
+---
+source_file: "markitdown/packages/markitdown/tests/test_module_vectors.py"
+type: "rationale"
+community: "URI and Data Stream Testing"
+location: "L59"
+tags:
+  - graphify/rationale
+  - graphify/EXTRACTED
+  - community/URI_and_Data_Stream_Testing
+---
+
+# Test the conversion of a local file.
+
+## Connections
+- [[test_convert_local()]] - `rationale_for` [EXTRACTED]
+
+#graphify/rationale #graphify/EXTRACTED #community/URI_and_Data_Stream_Testing

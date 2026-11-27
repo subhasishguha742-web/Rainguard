@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.rainguard.engine.DetectionEngineTest" tests="20" skipped="0" failures="0" errors="0" timestamp="2026-11-27T08:13:14" hostname="LAPTOP-G5AN49LG" time="0.09">
+  <properties/>
+  <testcase name="threshold below 50 should not alert" classname="com.rainguard.engine.DetectionEngineTest" time="0.046"/>
+  <testcase name="rain tier strong for 70-84 probability" classname="com.rainguard.engine.DetectionEngineTest" time="0.025"/>
+  <testcase name="storm severity severe for code 96 99" classname="com.rainguard.engine.DetectionEngineTest" time="0.001"/>
+  <testcase name="storm severity moderate for code 95 without factors" classname="com.rainguard.engine.DetectionEngineTest" time="0.0"/>
+  <testcase name="empty forecast list returns no alerts" classname="com.rainguard.engine.DetectionEngineTest" time="0.001"/>
+  <testcase name="storm severity bumps with high gusts" classname="com.rainguard.engine.DetectionEngineTest" time="0.0"/>
+  <testcase name="storm always alerts" classname="com.rainguard.engine.DetectionEngineTest" time="0.006"/>
+  <testcase name="consecutive qualifying hours merge into one event" classname="com.rainguard.engine.DetectionEngineTest" time="0.001"/>
+  <testcase name="threshold at 50 should alert" classname="com.rainguard.engine.DetectionEngineTest" time="0.001"/>
+  <testcase name="gap larger than 1 hour creates separate events" classname="com.rainguard.engine.DetectionEngineTest" time="0.0"/>
+  <testcase name="rain tier high confidence for 85+ probability" classname="com.rainguard.engine.DetectionEngineTest" time="0.001"/>
+  <testcase name="rain without probability or precipitation" classname="com.rainguard.engine.DetectionEngineTest" time="0.0"/>
+  <testcase name="storm severity bumps with high CAPE" classname="com.rainguard.engine.DetectionEngineTest" time="0.0"/>
+  <testcase name="rain without probability uses rain+showers fallback" classname="com.rainguard.engine.DetectionEngineTest" time="0.0"/>
+  <testcase name="no alert for clear weather codes" classname="com.rainguard.engine.DetectionEngineTest" time="0.0"/>
+  <testcase name="storm stays separate from rain" classname="com.rainguard.engine.DetectionEngineTest" time="0.001"/>
+  <testcase name="rain tier warning for 50-69 probability" classname="com.rainguard.engine.DetectionEngineTest" time="0.0"/>
+  <testcase name="threshold above 50 should alert" classname="com.rainguard.engine.DetectionEngineTest" time="0.0"/>
+  <testcase name="mixed rain and drizzle hours merge into rain event" classname="com.rainguard.engine.DetectionEngineTest" time="0.001"/>
+  <testcase name="drizzle always alerts regardless of threshold" classname="com.rainguard.engine.DetectionEngineTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

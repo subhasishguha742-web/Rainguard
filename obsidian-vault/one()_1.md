@@ -1,0 +1,19 @@
+---
+source_file: "ponytail/benchmarks/agentic/answer.py"
+type: "code"
+community: "Benchmark Answer Quality Judge"
+location: "L246"
+tags:
+  - graphify/code
+  - graphify/EXTRACTED
+  - community/Benchmark_Answer_Quality_Judge
+---
+
+# one()
+
+## Connections
+- [[_pair_call()]] - `calls` [EXTRACTED]
+- [[pairwise()]] - `contains` [EXTRACTED]
+- [[workspace_diff()]] - `calls` [EXTRACTED]
+
+#graphify/code #graphify/EXTRACTED #community/Benchmark_Answer_Quality_Judge

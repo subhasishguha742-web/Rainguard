@@ -1,0 +1,19 @@
+---
+source_file: "markitdown/packages/markitdown/tests/test_pptx.py"
+type: "code"
+community: "_ImageConverter"
+location: "L514"
+tags:
+  - graphify/code
+  - graphify/EXTRACTED
+  - community/_ImageConverter
+---
+
+# test_replacements_keep_native_table_chart_notes_and_slide_placement()
+
+## Connections
+- [[_ImageConverter_2]] - `calls` [EXTRACTED]
+- [[_presentation()]] - `calls` [EXTRACTED]
+- [[test_pptx.py]] - `contains` [EXTRACTED]
+
+#graphify/code #graphify/EXTRACTED #community/_ImageConverter
