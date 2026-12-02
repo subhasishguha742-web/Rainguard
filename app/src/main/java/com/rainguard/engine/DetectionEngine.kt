@@ -3,21 +3,21 @@ package com.rainguard.engine
 import java.time.Instant
 
 class DetectionEngine(
-    private val rainThreshold: Int = 50
+    private val rainThresholdProvider: () -> Int = { 50 }
 ) {
 
     data class DetectionResult(
         val alerts: List<Alert>
     )
 
-    fun detect(forecasts: List<HourlyForecast>): DetectionResult {
+    fun detect(locationId: Long, forecasts: List<HourlyForecast>): DetectionResult {
         val qualifyingHours = forecasts.mapNotNull { forecast ->
             val weatherType = WeatherCode.classify(forecast.weatherCode)
             val prob = forecast.precipitationProbability ?: -1
 
             val qualifies = when (weatherType) {
                 WeatherType.DRIZZLE -> true // Always alerts, ignores threshold
-                WeatherType.RAIN -> prob >= rainThreshold || (prob < 0 && (forecast.rain > 0 || forecast.showers > 0))
+                WeatherType.RAIN -> prob >= rainThresholdProvider() || (prob < 0 && (forecast.rain > 0 || forecast.showers > 0))
                 WeatherType.STORM -> true // Always alerts
                 WeatherType.NONE -> false
             }
@@ -28,7 +28,7 @@ class DetectionEngine(
         }
 
         val events = groupIntoEvents(qualifyingHours)
-        val alerts = events.map { event -> event.toAlert(rainThreshold) }
+        val alerts = events.map { event -> event.toAlert(rainThresholdProvider(), locationId) }
 
         return DetectionResult(alerts)
     }
@@ -44,7 +44,7 @@ class DetectionEngine(
         val weatherType: WeatherType,
         val startTime: Instant
     ) {
-        fun toAlert(threshold: Int): Alert {
+        fun toAlert(threshold: Int, locationId: Long): Alert {
             val sortedHours = hours.sortedBy { it.forecast.time }
             val start = sortedHours.first().forecast.time
             val end = sortedHours.last().forecast.time.plusSeconds(3600) // end of last hour
@@ -79,7 +79,7 @@ class DetectionEngine(
             }
 
             return Alert(
-                locationId = 0L, // TODO: pass from caller
+                locationId = locationId,
                 alertType = alertType,
                 severity = severity,
                 probability = maxProb.coerceAtLeast(0),
@@ -135,5 +135,4 @@ class DetectionEngine(
 
         return events
     }
-}// Test comment
-// test comment
+}

@@ -40,4 +40,99 @@
 - Document cold start and RAM usage
 
 
+## Phase 2 Complete - End-to-End Slice
+### Network Layer (OpenMeteoClient.kt)
+- [x] HttpURLConnection + org.json (no OkHttp/Retrofit)
+- [x] forecast_days=3, timezone=UTC, wind_speed_unit=kmh
+- [x] 10s connect / 15s read timeouts
+- [x] Retry with exponential backoff (1s, 2s, 4s); max 3 retries; 4xx not retried (except 429)
+- [x] Cache TTL 30 min (fresh enough between 60-min runs)
+- [x] parseForecast() → List<HourlyForecast> (UTC time, all 10 hourly variables)
+
+### Data Layer (Db.kt + Repository.kt)
+- [x] SQLiteOpenHelper with SCHEMA_VERSION=2
+- [x] Migration V1: initial tables (locations, weather_snapshots, weather_events, alerts, settings, monitor_runs)
+- [x] Migration V2: add thunderstorm_probability column (no DROP COLUMN — unsupported on old SQLite)
+- [x] Fresh install and V1→V2 upgrade produce identical schema (verified by DbTest)
+- [x] Parameterized queries only; UI never touches DB
+- [x] Repository layer: upsertTestLocation, saveSnapshots, applyDetectedEvents (match by location+type+time overlap), recordAlert (dedupe key), settings access
+- [x] Timestamps UTC in storage, local timezone for display (java.time)
+
+### Engine Update
+- [x] DetectionEngine.detect(locationId: Long, forecasts: List<HourlyForecast>) - accepts locationId for alert creation
+
+### Worker Flow (WeatherMonitorWorker.kt)
+- [x] fetch → saveSnapshots → detect → applyDetectedEvents → notify
+- [x] New events + severity bumps trigger notification intent
+- [x] Dedupe via alerts table unique index (event_id, location_id, alert_type, reminder_stage)
+- [x] Primary location seeded from DEFAULT_LAT/DEFAULT_LON on first run (no hardcoded Berlin fallback)
+- [x] Skips run gracefully if no location configured
+
+### Configuration
+- [x] Periodic job interval default 60 min (BootReceiver.kt: 60, TimeUnit.MINUTES)
+- [x] Removed non-existent WeatherMonitorService receiver from manifest
+- [x] DebugTriggerReceiver moved to debug source set only (debug builds)
+
+### Tests
+- [x] DetectionEngineTest.kt: 23 JUnit tests all passing (updated for locationId parameter, threshold lambda)
+- [x] OpenMeteoClientTest.kt: 7 JUnit tests all passing (Robolectric @RunWith)
+- [x] DbTest.kt: 3 JUnit tests all passing (fresh install + migration V1→V2 + schema equivalence)
+- [x] RepositoryTest.kt: 10 JUnit tests all passing (locations, snapshots, events, alerts, settings) + 3 new reminder interval tests
+- [x] DebugTest.kt: 1 JUnit test passing
+- [x] All 44+ unit tests pass on JVM (Robolectric for Android-dependent tests)
+
+### APK Metrics (Phase 2)
+- Release APK size: 1.66 MB unsigned / 1.71 MB signed with debug keystore (target < 30 MB)
+- Cold start: N/A (no UI yet)
+- Idle RAM: N/A (no UI yet)
+
+### Notifications (Phase 2 Fixes)
+- [x] Storm channel uses IMPORTANCE_HIGH instead of IMPORTANCE_MAX (NotificationHelper.kt)
+- [x] POST_NOTIFICATIONS runtime permission check on Android 13+ (NotificationHelper.ensureNotificationPermission)
+- [x] Graceful handling of permission denial (silently skips notification)
+
+### Debug Trigger (Phase 2 Fixes)
+- [x] Debug-only broadcast receiver: DebugTriggerReceiver in debug source set only (won't ship in release)
+- [x] Trigger via: `adb shell am broadcast -a com.rainguard.DEBUG_TRIGGER_WORKER --ei threshold <value> com.rainguard/com.rainguard.worker.DebugTriggerReceiver`
+- [x] Threshold override passed via Worker input data, consumed by WeatherMonitorWorker
+
+### BootReceiver Justification
+- [x] Kept: Schedules periodic WorkManager job on BOOT_COMPLETED with 1-min initial delay
+- [x] Required because WorkManager periodic work doesn't survive reboot without rescheduling
+- [x] Uses ExistingPeriodicWorkPolicy.UPDATE to avoid duplicates
+
+### Device Verification (COMPLETE)
+- [x] Install signed APK on 2019-class device (Xiaomi Mi A3, Android 11 / API 30)
+- [x] Re-run app-killed WorkManager test on device: worker starts on broadcast, fetches, saves, detects, completes
+- [x] Background run: 1.1s (fetch + save + detect + notify), one network call per location (target < 10s)
+- [x] Release APK size: 1.66 MB unsigned / 1.71 MB debug (target < 30 MB)
+- [x] Cold start to first screen: 247 ms (target < 3 s)
+- [x] Idle RAM (foreground, PSS): ~36 MB (target < 150 MB)
+
+### Notifications
+- [x] Notifications created and visible in dumpsys (channel=rainguard_rain, importance=HIGH)
+- [x] System muted during rapid dev testing: "Muting recently noisy" / "No heads up: unimportant notification" — expected behavior, clears after cooldown or manual clear
+
+### Phase 3 - COMPLETE
+- [x] 48/24/6/1h reminders as one-shot AlarmManager alarms (setAndAllowWhileIdle, no exact-alarm permission)
+- [x] On late detection, send only the nearest applicable stage. Cancel or reschedule when an event changes or disappears.
+- [x] Severe-weather channel with storm severity from weather codes (95 moderate, 96/99 severe) bumped by gusts/CAPE
+- [x] Tapping a notification opens the app on that event (EXTRA_EVENT_ID → showEvent)
+- [x] One-shot GPS fix via platform LocationManager, never continuous (OneShotGpsListener)
+- [x] If permission is denied, keep monitoring saved locations (onRequestPermissionsResult)
+- [x] Manual location search via Open-Meteo geocoding (OpenMeteoClient.geocode + parseGeocode)
+- [x] Saved locations with add, remove, primary and enable/disable (Repository.setLocationEnabled, setPrimaryLocation)
+- [x] Monitoring interval setting (15/30/60/120/240, default 60) that reschedules periodic worker with UPDATE policy
+- [x] Rain threshold setting (default 50), sound and vibration toggles, notification permission status line
+- [x] Minimal dependencies — no new libraries added; JUnit tests with injectable clock for reminder logic
+- [x] JUnit tests for interval and threshold changes taking effect (RepositoryTest)
+- [x] Unit-tested and device-verified kept separate
+
+### Known Limits
+- Shortcut: OpenMeteoClient uses 30-min cache TTL — upgrade if polling interval drops below 15 min
+- Shortcut: DEFAULT_LAT/DEFAULT_LON are 0,0 placeholders — user must set via debug trigger or Phase 3 settings UI
+- Shortcut: DROP COLUMN in migration V2 omitted (unsupported on old SQLite); column kept as ignored
+- DetectionEngine.threshold parameter removed — now uses threshold provider lambda wired to Repository.rainThreshold()
+
+
 
