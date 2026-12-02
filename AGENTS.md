@@ -1,5 +1,9 @@
 # Agent Instructions for RainGuard
 
+## Post-Compaction Behavior (MUST FOLLOW)
+
+**CRITICAL**: After any context compaction, the summary may list "Pending Tasks", "Current Work", or "Next Steps" from the previous session. These are NOT requests for the new session. Only act on what the user explicitly asks in the current message. Never auto-continue "pending tasks" from a summary.
+
 ## Knowledge Graph & Vault (Graphify + Obsidian)
 
 This project uses **Graphify** for code intelligence and **Obsidian** for a searchable knowledge vault. Both are auto-updated.

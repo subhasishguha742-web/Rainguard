@@ -32,33 +32,70 @@ class DetectionEngineTest {
     }
 
     @Test
-    fun `threshold below 50 should not alert`() {
+    fun `threshold 49 should not alert`() {
         val engine = DetectionEngine(rainThreshold = 50)
         val forecasts = listOf(
-            createForecast(3600, 61, prob = 40) // Rain code, prob below threshold
+            createForecast(3600, 61, prob = 49) // Rain code, prob 49
         )
         val result = engine.detect(forecasts)
         assertEquals(0, result.alerts.size)
     }
 
     @Test
-    fun `threshold at 50 should alert`() {
+    fun `threshold 50 should alert`() {
         val engine = DetectionEngine(rainThreshold = 50)
         val forecasts = listOf(
-            createForecast(3600, 61, prob = 50) // Rain code, prob at threshold
+            createForecast(3600, 61, prob = 50) // Rain code, prob 50
         )
         val result = engine.detect(forecasts)
         assertEquals(1, result.alerts.size)
     }
 
     @Test
-    fun `threshold above 50 should alert`() {
+    fun `threshold 51 should alert`() {
         val engine = DetectionEngine(rainThreshold = 50)
         val forecasts = listOf(
-            createForecast(3600, 61, prob = 70) // Rain code, prob above threshold
+            createForecast(3600, 61, prob = 51) // Rain code, prob 51
         )
         val result = engine.detect(forecasts)
         assertEquals(1, result.alerts.size)
+    }
+
+    @Test
+    fun `custom threshold 30 percent`() {
+        val engine = DetectionEngine(rainThreshold = 30)
+        // 3h apart so each hour is its own event, not merged
+        val forecasts = listOf(
+            createForecast(3600, 61, prob = 29), // Below 30
+            createForecast(14400, 61, prob = 30), // At 30
+            createForecast(25200, 61, prob = 31) // Above 30
+        )
+        val result = engine.detect(forecasts)
+        assertEquals(2, result.alerts.size) // 30 and 31 alert
+    }
+
+    @Test
+    fun `drizzle below custom threshold still alerts`() {
+        val engine = DetectionEngine(rainThreshold = 80)
+        val forecasts = listOf(
+            createForecast(3600, 51, prob = 10) // Drizzle with very low prob
+        )
+        val result = engine.detect(forecasts)
+        assertEquals(1, result.alerts.size)
+        assertEquals(AlertType.DRIZZLE, result.alerts.first().alertType)
+    }
+
+    @Test
+    fun `rain codes with null probability use fallback`() {
+        val engine = DetectionEngine(rainThreshold = 50)
+        // Test all rain codes with null probability
+        val rainCodes = listOf(61, 63, 65, 66, 67, 80, 81, 82)
+        // 3h apart so each hour stays its own event and counts separately
+        val forecasts = rainCodes.map { code ->
+            createForecast(3600L + rainCodes.indexOf(code) * 10800L, code, prob = null, rain = 0.1)
+        }
+        val result = engine.detect(forecasts)
+        assertEquals(rainCodes.size, result.alerts.size)
     }
 
     @Test

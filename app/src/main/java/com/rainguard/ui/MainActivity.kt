@@ -19,11 +19,11 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_main)
 
         val statusText = findViewById<TextView>(R.id.statusText)
-        statusText.text = "RainGuard - Ready to test WorkManager\n\nTap 'Start Test' to schedule a 1-min periodic worker"
+        statusText.text = "RainGuard - Ready to test WorkManager\n\nTap 'Start Test' to schedule a 15-min periodic worker"
 
         findViewById<android.widget.Button>(R.id.startTestBtn).setOnClickListener {
             scheduleTestWork()
-            statusText.text = "Test work scheduled! Kill app and wait ~1 minute."
+            statusText.text = "Test work scheduled! Kill app and wait ~15 minutes."
         }
 
         findViewById<android.widget.Button>(R.id.stopTestBtn).setOnClickListener {
@@ -33,7 +33,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun scheduleTestWork() {
-        val workRequest = PeriodicWorkRequest.Builder(WeatherMonitorWorker::class.java, 1, TimeUnit.MINUTES)
+        val workRequest = PeriodicWorkRequest.Builder(WeatherMonitorWorker::class.java, 15, TimeUnit.MINUTES)
             .addTag("weather_monitor_test")
             .build()
 
