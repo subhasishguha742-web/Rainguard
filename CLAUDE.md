@@ -1,3 +1,8 @@
+## Knowledge retrieval order (MANDATORY)
+1. For any codebase question, run `graphify query "<q>"` / `graphify explain "X"` / `graphify path "A" "B"` first, and read relevant notes in `obsidian-vault/`.
+2. Read or grep source files ONLY if the graph/vault has no answer or is insufficient. Say which one you fell back to and why.
+3. Details and update commands: see AGENTS.md.
+
 # RainGuard
 Android-only weather early-warning app: notifies ~48h before rain/drizzle/thunderstorm. Must be fast and light on low-end phones (2019-class hardware).
 Stack: Kotlin, XML Views (no Compose), WorkManager + AlarmManager, SQLite, Open-Meteo, JDK 17, Gradle (Windows-native). No Python in the app.
@@ -28,3 +33,70 @@ Plan (≤10 lines) → inspect → implement → test → report (files changed,
 - Idle RAM in foreground: report; target < 150 MB
 - Background run: < 10 s, one network call per location, no wakelock beyond the run
 - minSdk: lowest that dependencies allow (aim for 24); build arm64-v8a + armeabi-v7a
+
+## Android UI Development Rules
+
+Before making UI changes, read:
+- AI_IMPLEMENTATION_CONTEXT.md
+- UI_IMPLEMENTATION_PLAN.md
+- .claude/skills/taste-skill/SKILL.md
+- DESIGN.md (if present)
+
+Use the installed Vercel Web Interface Guidelines
+and Awesome Design MD resources.
+
+Use Playwright CLI where applicable.
+
+Always update AI_IMPLEMENTATION_CONTEXT.md
+and UI_IMPLEMENTATION_PLAN.md after major milestones.
+
+Performance and ease of use take priority
+over visual decoration.
+
+After context compaction, read the persistent
+implementation context before continuing.
+
+## UI Mission (authoritative)
+
+Build the complete native UI for RainGuard. Priority order is strict and never traded
+downward: (1) speed and lightness, (2) ease of use, (3) playful personality,
+(4) feature completeness.
+
+**Hard budgets, measured on the Mi A3 over adb, recorded in docs/ui/LEDGER.md:**
+- APK <= 3 MB (release, signed)
+- Cold start <= 350 ms
+- Idle RAM, foreground <= 50 MB PSS
+- 60 fps: no jank on scroll or transitions
+- Zero heavy libraries: no Lottie, no image-loading libs, no icon packs. Vector drawables
+  and code-drawn shapes only.
+- Motion = transform/alpha only, <= 200 ms.
+
+**Phases:** 0 docs + toolkit decision -> 1 theme from DESIGN.md -> 2 onboarding +
+permissions -> 3 Home -> 4 Alert detail -> 5 Locations -> 6 Weather history ->
+7 Settings -> 8 polish, final budgets, final report.
+
+**Tool gates -- no silent substitutions. If one is unavailable, STOP and say so:**
+1. Taste Skill (.claude/skills/taste-skill): invoke before designing and before
+   finishing every screen; written taste review per screen in the LEDGER.
+2. Awesome Design MD (awesome-design-md/design-md/): 2-3 references -> docs/ui/DESIGN.md;
+   all tokens live in one theme location in code.
+3. Vercel Web Interface Guidelines: every rule mapped in docs/ui/GUIDELINES_MAP.md to its
+   Android equivalent or "N/A + reason"; per-screen pass/fail in docs/ui/audits/.
+4. Playwright CLI: HTML prototype per screen in docs/ui/proto/ from DESIGN.md tokens,
+   checked at 360x800 and 320x640, light/dark, large font, then ported natively.
+   Evidence in docs/ui/shots/.
+
+**Per-screen loop:** Taste Skill -> HTML prototype -> Playwright checks -> Vercel audit ->
+native port -> device shots + budget measurement -> LEDGER -> commit `ui(<phase/screen>): ...`.
+All six screens need loading, empty, error, offline, large-font, dark states.
+
+On session start and after ANY compaction: re-read CLAUDE.md, docs/ui/LEDGER.md and
+docs/ui/DESIGN.md BEFORE acting. Continue from the LEDGER's "Next action".
+If a rule here conflicts with a convenience, the rule wins.
+
+## Compact Instructions
+
+Preserve across compaction: current phase and screen; the hard budgets above; the four
+tool gates and their evidence paths; decisions made (with measured numbers); open
+blockers. Re-read docs/ui/LEDGER.md, docs/ui/DESIGN.md, docs/ui/GUIDELINES_MAP.md
+before continuing. Never claim a budget is met without a recorded measurement.
