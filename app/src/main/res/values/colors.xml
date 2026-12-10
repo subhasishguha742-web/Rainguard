@@ -1,16 +1,23 @@
 <resources>
-    <!-- Light theme colors from DESIGN.md -->
-    <color name="canvas">#fefdfc</color>
+    <!-- RainGuard playful palette -->
+    <color name="canvas">#F2F8FF</color>
     <color name="surface">#ffffff</color>
-    <color name="ink">#222222</color>
-    <color name="accent">#ff385c</color>
-    <color name="accent_lip">#ffb399</color>
-    <color name="hairline">#dddddd</color>
-    <color name="tint_mint">#ebf5f0</color>
-    <color name="tint_peach">#ffefe5</color>
-    <color name="tint_butter">#fff5db</color>
-    <color name="surface_idle">#f9f7f6</color>
-    <color name="fill_subtle">#f0efef</color>
-    <color name="surface_play">#4a4743</color>
+    <color name="surface_soft">#F3F7FF</color>
+    <color name="ink">#1F2A44</color>
+    <color name="ink_secondary">#7C8A9F</color>
+    <color name="primary">#3D8BFD</color>
+    <color name="rain">#4D9DE0</color>
+    <color name="drizzle">#3CC4B8</color>
+    <color name="clear">#FFC857</color>
+    <color name="storm">#8E6CF0</color>
+    <color name="severe">#FF6B6B</color>
+    <color name="hairline">#E5E7EB</color>
+    <color name="tint_mint">#E8F5F0</color>
+    <color name="tint_peach">#FFE8D6</color>
+    <color name="tint_butter">#FFF8E0</color>
+    <color name="surface_idle">#F9FAFB</color>
+    <color name="fill_subtle">#F3F4F6</color>
+    <color name="surface_play">#2C3E50</color>
     <color name="surface_black">#000000</color>
+    <color name="accent_lip">#FFE4B5</color>
 </resources>
