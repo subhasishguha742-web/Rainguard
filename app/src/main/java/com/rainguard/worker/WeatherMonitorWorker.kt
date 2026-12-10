@@ -36,6 +36,9 @@ class WeatherMonitorWorker(
     private val db = Db(applicationContext)
     private val repo = Repository(db)
     private val client = OpenMeteoClient()
+    // Tracks per-event armed alarms so we can cancel them when an event disappears.
+    // Keyed by eventId -> list of (stage, alertType, locationId) tuples.
+    private val armedAlarms = mutableMapOf<Long, MutableList<Triple<String, String, Long>>>()
 
     override suspend fun doWork(): Result {
         val now = Instant.now().epochSecond
@@ -77,6 +80,21 @@ class WeatherMonitorWorker(
                 for (tracked in result.tracked) {
                     handleAlert(tracked.alert, tracked.eventId, now,
                         soundEnabled, vibrationEnabled)
+                }
+
+                // Cancel alarms for events that vanished this run.
+                if (result.removedEventIds.isNotEmpty()) {
+                    val cancelled = mutableSetOf<Long>()
+                    for ((eventId, armed) in armedAlarms.toList()) {
+                        if (eventId in result.removedEventIds) {
+                            for ((stage, alertType, locationId) in armed) {
+                                AlarmReceiver.cancelAlarm(applicationContext, stage, alertType, locationId, eventId)
+                            }
+                            armedAlarms.remove(eventId)
+                            cancelled.add(eventId)
+                        }
+                    }
+                    Log.d(TAG, "Cancelled alarms for ${cancelled.size} removed events")
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "Location ${loc.id} failed", e)
@@ -120,8 +138,9 @@ class WeatherMonitorWorker(
         }
 
         for ((stage, fire) in ReminderScheduler.pendingAlarms(startSec, now, sent)) {
-            setOneShotAlarm(applicationContext, stage, fire, alert.alertType.name, alert.locationId)
+            setOneShotAlarm(applicationContext, stage, fire, alert.alertType.name, alert.locationId, eventId)
             Log.d(TAG, "Armed $stage alarm for event $eventId at ${Instant.ofEpochSecond(fire)}")
+            armedAlarms.getOrPut(eventId) { mutableListOf() }.add(Triple(stage, alert.alertType.name, alert.locationId))
         }
     }
 
@@ -130,9 +149,10 @@ class WeatherMonitorWorker(
         stage: String,
         fireEpochSeconds: Long,
         alertType: String,
-        locationId: Long
+        locationId: Long,
+        eventId: Long
     ) {
-        val pendingIntent = AlarmReceiver.stageAlarm(context, stage, alertType, locationId)
+        val pendingIntent = AlarmReceiver.stageAlarm(context, stage, alertType, locationId, eventId)
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as android.app.AlarmManager
         alarmManager.setAndAllowWhileIdle(
             android.app.AlarmManager.RTC_WAKEUP,

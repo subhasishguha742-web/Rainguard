@@ -2,5 +2,9 @@
     {
         "merged": "com.rainguard.app-mergeDebugResources-39:/layout/activity_main.xml",
         "source": "com.rainguard.app-main-42:/layout/activity_main.xml"
+    },
+    {
+        "merged": "C:\\Users\\USER\\.gradle\\daemon\\8.7\\com.rainguard.app-mergeDebugResources-39:\\layout\\activity_main.xml",
+        "source": "C:\\Users\\USER\\.gradle\\daemon\\8.7\\com.rainguard.app-main-42:\\layout\\activity_main.xml"
     }
 ]

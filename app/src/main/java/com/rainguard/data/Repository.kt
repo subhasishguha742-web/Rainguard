@@ -360,7 +360,8 @@ class Repository(private val db: Db) {
         db.writableDatabase.rawQuery(
             "SELECT e.event_type, e.severity, e.max_probability, e.expected_precipitation, " +
                 "e.start_time, COALESCE(l.name, '') FROM weather_events e " +
-                "LEFT JOIN locations l ON l.id = e.location_id WHERE e.id = ?",
+                "LEFT JOIN locations l ON l.id = e.location_id WHERE e.id = ?" +
+                " AND e.status NOT IN ('ended','cancelled')",
             arrayOf(id.toString())
         ).use {
             if (!it.moveToFirst()) null

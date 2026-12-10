@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.rainguard.data.DbTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-05T06:50:32" hostname="LAPTOP-G5AN49LG" time="5.101">
+  <properties/>
+  <testcase name="migration v1 to v2 adds thunderstorm_probability column" classname="com.rainguard.data.DbTest" time="4.802"/>
+  <testcase name="fresh install creates all tables with correct schema" classname="com.rainguard.data.DbTest" time="0.107"/>
+  <testcase name="fresh install and v1-to-v2 upgrade produce identical schema" classname="com.rainguard.data.DbTest" time="0.096"/>
+  <testcase name="migration v2 to v3 keeps settings intact" classname="com.rainguard.data.DbTest" time="0.096"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

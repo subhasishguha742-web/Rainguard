@@ -6,6 +6,8 @@ import java.time.Instant
 
 class DetectionEngineTest {
 
+    private val mutableThreshold = mutableListOf(50)
+
     private fun createForecast(
         time: Long,
         code: Int,
@@ -273,5 +275,24 @@ class DetectionEngineTest {
         val engine = DetectionEngine { 50 }
         val result = engine.detect(1L, emptyList())
         assertEquals(0, result.alerts.size)
+    }
+
+    @Test
+    fun `changing threshold lambda between detect calls alters results`() {
+        // Shared mutable provider lets us flip the threshold mid-test.
+        val provider = mutableListOf(50)
+        val engine = DetectionEngine { provider[0] }
+        val forecasts = listOf(createForecast(3600, 61, prob = 55))
+
+        // With threshold 50, prob 55 exceeds → one alert.
+        assertEquals(1, engine.detect(1L, forecasts).alerts.size)
+
+        // Raise threshold above the probability — alert vanishes.
+        provider[0] = 60
+        assertEquals(0, engine.detect(1L, forecasts).alerts.size)
+
+        // Lower threshold again — alert returns.
+        provider[0] = 50
+        assertEquals(1, engine.detect(1L, forecasts).alerts.size)
     }
 }

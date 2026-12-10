@@ -1,3 +1,28 @@
 <resources>
     <string name="app_name">RainGuard</string>
+    <string name="rain_alert">Rain alert</string>
+    <string name="check_forever">Check every %s min — rescheduled</string>
+    <string name="rain_at">Rain alert at ≥ %% chance</string>
+    <string name="saved_locations">Saved locations</string>
+    <string name="settings">Settings</string>
+    <string name="enable_notifications">Enable notifications</string>
+    <string name="notifications_allowed">Notifications: allowed</string>
+    <string name="notifications_blocked">Notifications: blocked</string>
+    <string name="get_gps_fix">Use current location</string>
+    <string name="search_placeholder">Search for a place</string>
+    <string name="search_btn">Search</string>
+    <string name="gps_search_header">Location</string>
+    <string name="add_place_header">Add place</string>
+    <string name="make_primary">Make primary</string>
+    <string name="pause_monitoring">Pause monitoring</string>
+    <string name="resume_monitoring">Resume monitoring</string>
+    <string name="remove_location">Remove</string>
+    <string name="getting_gps">Getting GPS fix…</string>
+    <string name="location_unavailable">Location unavailable — saved locations keep being monitored</string>
+    <string name="no_places_found">No places found for \"%s\"</string>
+    <string name="saved_location">Saved %s</string>
+    <string name="my_location_label">My location</string>
+    <string name="paused_label">(paused)</string>
+    <string name="check_every">Check every:</string>
+    <string name="vibrate">Vibrate</string>
 </resources>

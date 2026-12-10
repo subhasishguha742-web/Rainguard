@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:ns1="http://schemas.android.com/tools">
+    <color name="accent">#ff385c</color>
+    <color name="accent_lip">#ffb399</color>
+    <color name="canvas">#fefdfc</color>
+    <color name="fill_subtle">#f0efef</color>
+    <color name="hairline">#dddddd</color>
+    <color name="ink">#222222</color>
+    <color name="surface">#ffffff</color>
+    <color name="surface_black">#000000</color>
+    <color name="surface_idle">#f9f7f6</color>
+    <color name="surface_play">#4a4743</color>
+    <color name="tint_butter">#fff5db</color>
+    <color name="tint_mint">#ebf5f0</color>
+    <color name="tint_peach">#ffefe5</color>
+    <dimen name="button_height">64dp</dimen>
+    <dimen name="button_radius">15dp</dimen>
+    <dimen name="card_radius">10dp</dimen>
+    <dimen name="list_item_height">56dp</dimen>
+    <dimen name="search_input_height">48dp</dimen>
+    <dimen name="search_input_padding">16dp</dimen>
+    <dimen name="spacing_128dp">128dp</dimen>
+    <dimen name="spacing_12dp">12dp</dimen>
+    <dimen name="spacing_16dp">16dp</dimen>
+    <dimen name="spacing_24dp">24dp</dimen>
+    <dimen name="spacing_32dp">32dp</dimen>
+    <dimen name="spacing_48dp">48dp</dimen>
+    <dimen name="spacing_4dp">4dp</dimen>
+    <dimen name="spacing_8dp">8dp</dimen>
+    <dimen name="text_large">24sp</dimen>
+    <dimen name="text_medium">18sp</dimen>
+    <dimen name="text_small">14sp</dimen>
+    <dimen name="text_xsmall">12sp</dimen>
+    <string name="app_name">RainGuard</string>
+    <style name="Theme.RainGuard" parent="Theme.MaterialComponents.Light.NoActionBar">
+        <item name="colorPrimary">@color/canvas</item>
+        <item name="colorPrimaryVariant">@color/canvas</item>
+        <item name="colorOnPrimary">@color/ink</item>
+        <item name="colorSecondary">@color/fill_subtle</item>
+        <item name="colorSecondaryVariant">@color/fill_subtle</item>
+        <item name="colorOnSecondary">@color/ink</item>
+        <item name="android:windowBackground">@color/canvas</item>
+        <item name="android:statusBarColor">@color/canvas</item>
+        <item name="android:navigationBarColor">@color/canvas</item>
+        <item name="android:windowLightStatusBar" ns1:targetApi="23">true</item>
+        <item name="android:windowLightNavigationBar" ns1:targetApi="27">true</item>
+    </style>
+</resources>

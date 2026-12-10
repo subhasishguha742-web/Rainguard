@@ -12,4 +12,24 @@
         <item name="android:windowLightStatusBar" tools:targetApi="23">true</item>
         <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>
     </style>
+
+    <!-- Button styles for RainGuard -->
+    <style name="Widget.RainGuard.Button.Primary" parent="Widget.MaterialComponents.Button">
+        <item name="backgroundTint">@color/accent</item>
+        <item name="android:textColor">@color/ink</item>
+        <item name="cornerRadius">@dimen/button_radius</item>
+        <item name="android:minHeight">@dimen/spacing_48dp</item>
+        <item name="android:paddingStart">@dimen/spacing_16dp</item>
+        <item name="android:paddingEnd">@dimen/spacing_16dp</item>
+        <item name="android:paddingTop">@dimen/spacing_8dp</item>
+        <item name="android:paddingBottom">@dimen/spacing_8dp</item>
+    </style>
+
+    <style name="Widget.RainGuard.Button.Icon" parent="Widget.MaterialComponents.Button.OutlinedButton">
+        <item name="strokeColor">@color/accent</item>
+        <item name="android:textColor">@color/accent</item>
+        <item name="cornerRadius">@dimen/button_radius</item>
+        <item name="android:minWidth">@dimen/spacing_48dp</item>
+        <item name="android:minHeight">@dimen/spacing_48dp</item>
+    </style>
 </resources>

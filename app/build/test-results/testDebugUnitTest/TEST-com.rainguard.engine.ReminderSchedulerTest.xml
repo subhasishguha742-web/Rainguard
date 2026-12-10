@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.rainguard.engine.ReminderSchedulerTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-05T06:50:39" hostname="LAPTOP-G5AN49LG" time="0.018">
+  <properties/>
+  <testcase name="nearestOverdueStage respects the grace window" classname="com.rainguard.engine.ReminderSchedulerTest" time="0.014"/>
+  <testcase name="pendingAlarms drops sent and already-due stages" classname="com.rainguard.engine.ReminderSchedulerTest" time="0.0"/>
+  <testcase name="nearestOverdueStage skips already-sent stages entirely" classname="com.rainguard.engine.ReminderSchedulerTest" time="0.0"/>
+  <testcase name="nearestOverdueStage sends only the nearest applicable stage" classname="com.rainguard.engine.ReminderSchedulerTest" time="0.001"/>
+  <testcase name="pendingAlarms is empty once every unsent stage is due" classname="com.rainguard.engine.ReminderSchedulerTest" time="0.0"/>
+  <testcase name="nearestOverdueStage returns null when every unsent stage is beyond now" classname="com.rainguard.engine.ReminderSchedulerTest" time="0.0"/>
+  <testcase name="pendingAlarms lists all unsent stages still ahead of now" classname="com.rainguard.engine.ReminderSchedulerTest" time="0.001"/>
+  <testcase name="mergedPendingAlarms takes the earliest fire time per stage" classname="com.rainguard.engine.ReminderSchedulerTest" time="0.001"/>
+  <testcase name="mergedPendingAlarms keeps only future alarms within grace" classname="com.rainguard.engine.ReminderSchedulerTest" time="0.0"/>
+  <testcase name="nearestOverdueStage returns null only when all unsent stages are ahead" classname="com.rainguard.engine.ReminderSchedulerTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

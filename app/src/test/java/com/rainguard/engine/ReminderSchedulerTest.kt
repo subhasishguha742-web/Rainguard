@@ -2,6 +2,8 @@ package com.rainguard.engine
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -74,5 +76,42 @@ class ReminderSchedulerTest {
         // Both events have 6h and 1h; the earlier event (start) yields the minimum.
         assertEquals(f6, merged["6h"])
         assertEquals(f1, merged["1h"])
+    }
+
+    @Test
+    fun `nearestOverdueStage returns null only when all unsent stages are ahead`() {
+        // No stage has reached its fire time — earliest un-sent stage is 48h.
+        val now = f48 - 10_000L
+        assertNull(ReminderScheduler.nearestOverdueStage(start, now, emptySet()))
+    }
+
+    @Test
+    fun `nearestOverdueStage returns null when every unsent stage is beyond now`() {
+        // All four stages lie in the future; the condition `fire <= now+GRACE` never holds.
+        val now = f48 - 1_000L
+        assertNull(ReminderScheduler.nearestOverdueStage(start, now, emptySet()))
+    }
+
+    @Test
+    fun `nearestOverdueStage skips already-sent stages entirely`() {
+        val now = f1 + 100L // 1h and earlier stages are due
+        // Even though 1h is the latest, it's already sent → falls back to 6h.
+        assertEquals("6h", ReminderScheduler.nearestOverdueStage(start, now, setOf("1h")))
+        // Sent everything but 48h — since 48h is far past due, the moving grace window
+        // still includes it; the method returns the lone remaining stage.
+        assertEquals("48h", ReminderScheduler.nearestOverdueStage(start, now, setOf("1h", "6h", "24h")))
+        // Only null when no unsent stage satisfies fire <= now+GRACE (all ahead).
+        assertNull(ReminderScheduler.nearestOverdueStage(start, f48 - 1_000L, emptySet()))
+    }
+
+    @Test
+    fun `mergedPendingAlarms keeps only future alarms within grace`() {
+        // Now is at the 1h mark. Event A's 1h alarm has fired (sent); its 6h/24h/48h
+        // are past-due so excluded from pending. Event B starts 10 s later and all
+        // its stages are similarly past-due → neither contributes anything.
+        val planA = ReminderScheduler.StagePlan(start, setOf("1h"))
+        val planB = ReminderScheduler.StagePlan(start + 10L, setOf())
+        val merged = ReminderScheduler.mergedPendingAlarms(f1, listOf(planA, planB))
+        assertTrue(merged.isEmpty())
     }
 }

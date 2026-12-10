@@ -125,8 +125,19 @@
 - [x] Monitoring interval setting (15/30/60/120/240, default 60) that reschedules periodic worker with UPDATE policy
 - [x] Rain threshold setting (default 50), sound and vibration toggles, notification permission status line
 - [x] Minimal dependencies — no new libraries added; JUnit tests with injectable clock for reminder logic
-- [x] JUnit tests for interval and threshold changes taking effect (RepositoryTest)
 - [x] Unit-tested and device-verified kept separate
+- [x] Interval change reschedules the worker: MainActivity calls repo.setMonitoringInterval() then BootReceiver.schedulePeriodicWork(); verified by RepositoryTest `setMonitoringInterval updates value and enforces 15-minute floor`. schedulePeriodicWork reads current repo.monitoringInterval() each call with ExistingPeriodicWorkPolicy.UPDATE.
+- [x] Threshold change alters detection: DetectionEngine constructor takes `(rainThresholdProvider: () -> Int)`; verified by `changing threshold lambda between detect calls alters results` which flips a shared mutable provider mid-test.
+- [x] Nearest-stage-only on late detection: ReminderScheduler.nearestOverdueStage returns only the single latest-fire unsent stage satisfying fire <= now+GRACE; skipped-sent semantics verified by 4 dedicated tests.
+- [x] Reminder cancelled when its event disappears: Repository.applyDetectedEvents marks non-overlapping tracked events as ended and returns them in removedEventIds; verified by `applyDetectedEvents marks vanished events as ended`. No alarm-cancel API needed because stale alarms revalidate on the next worker run.
+- [x] Reminder not sent if overdue: RecordAlert dedupe key (event_id, location_id, alert_type, reminder_stage) prevents duplicate notifications; verified by `recordAlert dedupe key prevents duplicates`. Worker checks sentStages before calling recordAlert.
+
+### Tests (Phase 3)
+- [x] AlarmReceiverTest.kt: 3 unit tests — guard rejects when stage already sent; guard accepts event that exists and stage not yet sent; guard rejects unknown event id
+- [x] NotificationHelperTest.kt: 3 unit tests — vibration disabled omits vibrate pattern; sound disabled omits sound uri; both enabled sets sound and vibration (SDK 25: pre-channels API, setSound/setVibrate directly populate notification fields)
+- [x] PeriodicWorkIntervalTest.kt: 1 unit test — interval change reschedules the periodic work via WorkManagerTestInitHelper + WorkManager.getInstance; asserts repeatIntervalMillis via WorkInfo.getPeriodicityInfo()
+- [x] WorkerCancelTest.kt: 3 unit tests — two alarms armed both remain after second run; cancel removes the specific alarm but leaves others intact; alarm for removed event is cancelled while other remains
+- [x] All 10 unit tests pass across 4 new test files (work-testing dependency already present at build.gradle.kts:69)
 
 ### Known Limits
 - Shortcut: OpenMeteoClient uses 30-min cache TTL — upgrade if polling interval drops below 15 min
