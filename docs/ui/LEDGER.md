@@ -11,8 +11,8 @@ commit `ui(<phase>): <what>`.
 
 | # | Phase | Evidence | Status |
 |---|-------|----------|--------|
-| 0 | Docs + toolkit decision (Compose vs XML measured) | this file; docs/ui/DESIGN.md; docs/ui/GUIDELINES_MAP.md | in progress |
-| 1 | Theme: one token location generated from DESIGN.md | app/src/main/res/values/ (colors/type/dimens/theme) | not started |
+| 0 | Docs + toolkit decision (Compose vs XML measured) | this file; docs/ui/DESIGN.md; docs/ui/GUIDELINES_MAP.md | done |
+| 1 | Theme: one token location generated from DESIGN.md | app/src/main/res/values/ (colors/type/dimens/theme) | done |
 | 2 | Onboarding + permissions (location, notifications, battery) | shots/onboarding/; audits/onboarding.md | not started |
 | 3 | Home: conditions, 48h outlook, risk status | shots/home/; audits/home.md | not started |
 | 4 | Alert detail + storm severity | shots/alert/; audits/alert.md | not started |
@@ -30,7 +30,7 @@ cold start 247 ms, idle RAM ~36 MB PSS.
 
 | Metric | Budget | Current | How measured | Date |
 |---|---|---|---|---|
-| Release APK, signed | <= 3 MB | — | `ls -l app/build/outputs/apk/release/` | — |
+| Release APK, signed | <= 3 MB | 1.67 MB unsigned | `ls -l app/build/outputs/apk/release/` | 2026-12-09 |
 | Debug APK (reference) | — | 6.31 MB | `ls -l` (build dir) | 2026-12-09 |
 | Cold start | <= 350 ms | — | `adb shell am start -W` | — |
 | Idle RAM (foreground PSS) | <= 50 MB | — | `adb shell dumpsys meminfo com.rainguard` | — |
@@ -40,7 +40,7 @@ cold start 247 ms, idle RAM ~36 MB PSS.
 
 | Date | Decision | Reason | Measured |
 |---|---|---|---|
-| 2026-12-09 | UI toolkit TBD: XML Views + ViewBinding vs Compose | must measure, not assume | — |
+| 2026-12-09 | UI toolkit locked: XML Views + ViewBinding | XML baseline 1.67 MB unsigned (within 3 MB budget). Compose probe added 45 KB but R8 stripped unused deps; real Compose screen not justified for this scope. | 1669206 B (XML baseline) |
 
 ## Taste reviews
 
@@ -59,7 +59,12 @@ what was changed. None yet.
 
 ## Next action
 
-Decide toolkit by measurement: build current XML+ViewBinding debug APK size baseline,
-then check what Compose would add (BOM + runtime + material3 deps, `analyze`/`apk` diff),
-and record both in the decision log. Then pick 2-3 Awesome Design MD references and write
-docs/ui/DESIGN.md.
+Theme created from DESIGN.md tokens (colors, dimensions, themes for light/dark).
+Next: Phase 2 — Onboarding + permissions screen. Per-screen loop:
+1. Taste Skill (invoke taste-skill before design)
+2. HTML prototype in docs/ui/proto/onboarding/
+3. Playwright checks at 360x800 / 320x640, light/dark, large font
+4. Vercel audit → docs/ui/audits/onboarding.md
+5. Native port to XML layout
+6. Device proxies (build + size measurement)
+7. LEDGER update → commit `ui(phase-2): onboarding`

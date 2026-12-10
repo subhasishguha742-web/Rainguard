@@ -1,0 +1,22 @@
+<resources>
+    <!-- Spacing from DESIGN.md: base unit 8px, scale 4,8,12,16,24,32,48,128 -->
+    <dimen name="spacing_4dp">4dp</dimen>
+    <dimen name="spacing_8dp">8dp</dimen>
+    <dimen name="spacing_12dp">12dp</dimen>
+    <dimen name="spacing_16dp">16dp</dimen>
+    <dimen name="spacing_24dp">24dp</dimen>
+    <dimen name="spacing_32dp">32dp</dimen>
+    <dimen name="spacing_48dp">48dp</dimen>
+    <dimen name="spacing_128dp">128dp</dimen>
+    <!-- Component dimensions -->
+    <dimen name="button_height">64dp</dimen>
+    <dimen name="button_radius">15dp</dimen>
+    <dimen name="card_radius">10dp</dimen>
+    <dimen name="search_input_height">48dp</dimen>
+    <dimen name="search_input_padding">16dp</dimen>
+    <dimen name="list_item_height">56dp</dimen>
+    <dimen name="text_large">24sp</dimen>
+    <dimen name="text_medium">18sp</dimen>
+    <dimen name="text_small">14sp</dimen>
+    <dimen name="text_xsmall">12sp</dimen>
+</resources>
