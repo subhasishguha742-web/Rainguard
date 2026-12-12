@@ -51,3 +51,25 @@ Settings: interval, threshold, locations, permission status, sound/vibration, un
 ## Tests (pytest, mocked API)
 Threshold edges (<50, =50, >50), drizzle below threshold, rain/storm codes, missing variables, invalid responses, grouping, cancellation, time shifts, dedupe, reminder scheduling, multi-location, DB persistence, interval change, DST/timezones, offline.
 Manual device checklist (docs/DEVICE_TESTS.md): app open, backgrounded, screen locked, process killed, reboot, no internet, GPS off, notifications denied, battery saver, interval change.
+
+## Android UI Development Rules
+
+Before making UI changes, read:
+- AI_IMPLEMENTATION_CONTEXT.md
+- UI_IMPLEMENTATION_PLAN.md
+- .claude/skills/taste-skill/SKILL.md
+- DESIGN.md (if present)
+
+Use the installed Vercel Web Interface Guidelines
+and Awesome Design MD resources.
+
+Use Playwright CLI where applicable.
+
+Always update AI_IMPLEMENTATION_CONTEXT.md
+and UI_IMPLEMENTATION_PLAN.md after major milestones.
+
+Performance and ease of use take priority
+over visual decoration.
+
+After context compaction, read the persistent
+implementation context before continuing.
