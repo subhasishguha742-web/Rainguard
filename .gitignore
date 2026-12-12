@@ -8,3 +8,5 @@ local.properties
 *.keystore
 .idea/
 gradle/wrapper/dists/
+graphify-out/.pending_changes
+graphify-out/cache/
