@@ -130,8 +130,9 @@ class WeatherMonitorWorker(
             // either inserts the stage or returns the row a duplicate slipped past.
             val id = repo.recordAlert(eventId, alert.locationId, alert.alertType.name, due, now)
             if (id != null) {
+                val locName = repo.getLocationName(alert.locationId)
                 NotificationHelper.showAlert(
-                    applicationContext, alert, due, eventId, soundEnabled, vibrationEnabled
+                    applicationContext, alert, due, eventId, soundEnabled, vibrationEnabled, locName
                 )
                 Log.d(TAG, "Sent $due reminder for event $eventId (${alert.alertType})")
             }

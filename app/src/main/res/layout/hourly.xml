@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:paddingTop="@dimen/spacing_48dp"
+    android:paddingBottom="@dimen/spacing_48dp"
+    android:background="@color/canvas"
+    android:nestedScrollingEnabled="false"
+    tools:context=".ui.HourlyActivity">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:gravity="center_horizontal">
+
+        <!-- Header: Hourly title -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/hourly_header"
+            android:textSize="@dimen/text_large"
+            android:textStyle="bold"
+            android:textColor="@color/ink"
+            android:paddingBottom="@dimen/spacing_16dp" />
+
+        <!-- Empty state -->
+        <TextView
+            android:id="@+id/emptyState"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/no_rain_in_sight"
+            android:textSize="@dimen/text_medium"
+            android:textColor="@color/text_secondary"
+            android:paddingBottom="@dimen/spacing_16dp"
+            android:visibility="gone" />
+
+        <!-- Loading state -->
+        <ProgressBar
+            android:id="@+id/loadingProgress"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:visibility="gone" />
+
+        <!-- Error state -->
+        <TextView
+            android:id="@+id/errorState"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/cant_reach_weather"
+            android:textSize="@dimen/text_medium"
+            android:textColor="@color/text_secondary"
+            android:paddingBottom="@dimen/spacing_16dp"
+            android:visibility="gone" />
+
+        <!-- Offline state -->
+        <TextView
+            android:id="@+id/offlineState"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/offline_mode"
+            android:textSize="@dimen/text_medium"
+            android:textColor="@color/text_secondary"
+            android:paddingBottom="@dimen/spacing_16dp"
+            android:visibility="gone" />
+
+        <!-- RecyclerView for hourly forecast -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/recyclerView"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:scrollbars="vertical"
+            android:nestedScrollingEnabled="false"
+            android:visibility="gone" />
+
+        <!-- Empty state (shown when RecyclerView has no items) -->
+        <TextView
+            android:id="@+id/recyclerEmptyState"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/no_rain_in_sight"
+            android:textSize="@dimen/text_medium"
+            android:textColor="@color/text_secondary"
+            android:paddingBottom="@dimen/spacing_16dp"
+            android:visibility="gone" />
+
+    </LinearLayout>
+</ScrollView>

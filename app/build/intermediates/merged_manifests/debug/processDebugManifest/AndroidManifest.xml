@@ -60,6 +60,12 @@
             android:name="com.rainguard.worker.AlarmReceiver"
             android:exported="false" />
 
+        <activity
+            android:name="com.rainguard.ui.SettingsActivity"
+            android:exported="false"
+            android:label="@string/settings"
+            android:theme="@style/Theme.RainGuard" />
+
         <service
             android:name="androidx.work.impl.background.systemalarm.SystemAlarmService"
             android:directBootAware="false"

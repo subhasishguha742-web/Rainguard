@@ -7,6 +7,7 @@
     <dimen name="spacing_24dp">24dp</dimen>
     <dimen name="spacing_32dp">32dp</dimen>
     <dimen name="spacing_48dp">48dp</dimen>
+<dimen name="spacing_40dp">40dp</dimen>
     <dimen name="spacing_128dp">128dp</dimen>
     <!-- Component dimensions -->
     <dimen name="button_height">64dp</dimen>

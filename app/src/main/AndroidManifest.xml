@@ -51,6 +51,12 @@
         <receiver
             android:name=".worker.AlarmReceiver"
             android:exported="false" />
+
+        <activity
+            android:name=".ui.SettingsActivity"
+            android:exported="false"
+            android:label="@string/settings"
+            android:theme="@style/Theme.RainGuard" />
     </application>
 
 </manifest>

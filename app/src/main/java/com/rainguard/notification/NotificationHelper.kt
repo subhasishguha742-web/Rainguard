@@ -93,7 +93,8 @@ object NotificationHelper {
         stage: String?,
         eventId: Long,
         soundEnabled: Boolean = true,
-        vibrationEnabled: Boolean = true
+        vibrationEnabled: Boolean = true,
+        placeName: String = "this location"
     ): Int? {
         if (!ensureNotificationPermission(context)) {
             return null // Permission denied, silently skip
@@ -107,7 +108,7 @@ object NotificationHelper {
             AlertType.STORM -> CHANNEL_STORM
         }
 
-        val message = StringBuilder(getMessage(alert))
+        val message = StringBuilder(getMessage(alert, placeName))
         if (stage != null) message.append(" (").append(stage).append(" reminder)")
         val intent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
@@ -148,9 +149,9 @@ object NotificationHelper {
         AlertType.STORM -> "⚡ Thunderstorm Alert"
     }
 
-    private fun getMessage(alert: com.rainguard.engine.Alert): String =
-        "${alert.probability}% chance, ~${String.format("%.1f", alert.expectedRainfall)}mm " +
-        "starting ${alert.startZoned.format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))}"
+    private fun getMessage(alert: com.rainguard.engine.Alert, placeName: String): String =
+        "Rain expected at $placeName around " +
+        "${alert.startZoned.format(java.time.format.DateTimeFormatter.ofPattern("h a"))}. Take an umbrella."
 
     private fun getPriority(alertType: AlertType): Int = when (alertType) {
         AlertType.RAIN -> NotificationCompat.PRIORITY_HIGH

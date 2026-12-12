@@ -19,10 +19,36 @@
     <string name="remove_location">Remove</string>
     <string name="getting_gps">Getting GPS fix…</string>
     <string name="location_unavailable">Location unavailable — saved locations keep being monitored</string>
-    <string name="no_places_found">No places found for \"%s\"</string>
+    <string name="no_places_found">No places found for "%s"</string>
     <string name="saved_location">Saved %s</string>
     <string name="my_location_label">My location</string>
     <string name="paused_label">(paused)</string>
     <string name="check_every">Check every:</string>
     <string name="vibrate">Vibrate</string>
+    <!-- Onboarding strings -->
+    <string name="onboarding_welcome">Welcome to RainGuard</string>
+    <string name="onboarding_why_notifications">Rain alerts need notifications</string>
+    <string name="onboarding_why_location">Weather needs your location</string>
+    <string name="allow_permissions">Allow permissions</string>
+    <string name="skip_permissions">Skip for now</string>
+    <string name="onboarding_add_manual">Add a place manually</string>
+    <!-- Alerts strings -->
+    <string name="upcoming">Upcoming</string>
+    <string name="past">Past</string>
+    <string name="cant_reach_weather">Can\'t reach the weather right now</string>
+    <string name="no_rain_in_sight">No rain in sight</string>
+    <string name="rain_around_4pm">Rain expected at &lt;placeholder&gt; around 4 PM. Take an umbrella.</string>
+    <string name="my_location">My location</string>
+    <string name="temp_68f">68°F</string>
+
+<!-- 48h outlook strings -->
+<string name="today">Today</string>
+<string name="hourly">Hourly</string>
+<string name="alerts">Alerts</string>
+<string name="refresh">Refresh</string>
+<string name="next_rain_around_4pm">Rain around %1$s. Take an umbrella.</string>
+<string name="next_storm_all_clear">Storm cleared</string>
+<string name="last_updated_just_now">Just now</string>
+<string name="hourly_header">Hourly forecast</string>
+<string name="offline_mode">Offline</string>
 </resources>

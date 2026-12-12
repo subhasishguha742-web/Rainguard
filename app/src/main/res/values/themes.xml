@@ -32,4 +32,16 @@
         <item name="android:minWidth">@dimen/spacing_48dp</item>
         <item name="android:minHeight">@dimen/spacing_48dp</item>
     </style>
+
+    <!-- Tab indicator buttons at bottom of Home screen -->
+    <style name="Widget.RainGuard.Button.Tab" parent="Widget.MaterialComponents.Button">
+        <item name="backgroundTint">@color/tint_mint</item>
+        <item name="android:textColor">@color/ink</item>
+        <item name="cornerRadius">@dimen/button_radius</item>
+        <item name="android:minHeight">@dimen/spacing_40dp</item>
+        <item name="android:paddingStart">@dimen/spacing_8dp</item>
+        <item name="android:paddingEnd">@dimen/spacing_8dp</item>
+        <item name="android:paddingTop">@dimen/spacing_4dp</item>
+        <item name="android:paddingBottom">@dimen/spacing_4dp</item>
+    </style>
 </resources>

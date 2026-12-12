@@ -4,7 +4,7 @@
     <color name="surface">#ffffff</color>
     <color name="surface_soft">#F3F7FF</color>
     <color name="ink">#1F2A44</color>
-    <color name="ink_secondary">#7C8A9F</color>
+    <color name="text_secondary">#7C8A9F</color>
     <color name="primary">#3D8BFD</color>
     <color name="rain">#4D9DE0</color>
     <color name="drizzle">#3CC4B8</color>
@@ -20,4 +20,5 @@
     <color name="surface_play">#2C3E50</color>
     <color name="surface_black">#000000</color>
     <color name="accent_lip">#FFE4B5</color>
+    <color name="accent">#3D8BFD</color>
 </resources>

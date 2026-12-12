@@ -20,10 +20,10 @@ MERGED from [androidx.startup:startup-runtime:1.1.1] C:\Users\USER\.gradle\cache
 	android:name
 		ADDED from C:\Users\USER\OneDrive\Desktop\claude\RainGuard\app\src\main\AndroidManifest.xml:26:13-67
 manifest
-ADDED from C:\Users\USER\OneDrive\Desktop\claude\RainGuard\app\src\main\AndroidManifest.xml:2:1-56:12
-INJECTED from C:\Users\USER\OneDrive\Desktop\claude\RainGuard\app\src\main\AndroidManifest.xml:2:1-56:12
-INJECTED from C:\Users\USER\OneDrive\Desktop\claude\RainGuard\app\src\main\AndroidManifest.xml:2:1-56:12
-INJECTED from C:\Users\USER\OneDrive\Desktop\claude\RainGuard\app\src\main\AndroidManifest.xml:2:1-56:12
+ADDED from C:\Users\USER\OneDrive\Desktop\claude\RainGuard\app\src\main\AndroidManifest.xml:2:1-62:12
+INJECTED from C:\Users\USER\OneDrive\Desktop\claude\RainGuard\app\src\main\AndroidManifest.xml:2:1-62:12
+INJECTED from C:\Users\USER\OneDrive\Desktop\claude\RainGuard\app\src\main\AndroidManifest.xml:2:1-62:12
+INJECTED from C:\Users\USER\OneDrive\Desktop\claude\RainGuard\app\src\main\AndroidManifest.xml:2:1-62:12
 MERGED from [androidx.databinding:viewbinding:8.4.2] C:\Users\USER\.gradle\caches\transforms-4\e200435f178dda45a4e81867e236bbeb\transformed\jetified-viewbinding-8.4.2\AndroidManifest.xml:2:1-7:12
 MERGED from [com.google.android.material:material:1.12.0] C:\Users\USER\.gradle\caches\transforms-4\bde3b319900627f89f7d34d45c29c9f8\transformed\material-1.12.0\AndroidManifest.xml:17:1-24:12
 MERGED from [androidx.constraintlayout:constraintlayout:2.1.4] C:\Users\USER\.gradle\caches\transforms-4\c47e04048b64c7b707efc5df7c621cfa\transformed\constraintlayout-2.1.4\AndroidManifest.xml:2:1-11:12
@@ -121,8 +121,8 @@ MERGED from [androidx.work:work-runtime:2.9.1] C:\Users\USER\.gradle\caches\tran
 	android:name
 		ADDED from C:\Users\USER\OneDrive\Desktop\claude\RainGuard\app\src\main\AndroidManifest.xml:11:22-78
 application
-ADDED from C:\Users\USER\OneDrive\Desktop\claude\RainGuard\app\src\main\AndroidManifest.xml:13:5-54:19
-INJECTED from C:\Users\USER\OneDrive\Desktop\claude\RainGuard\app\src\main\AndroidManifest.xml:13:5-54:19
+ADDED from C:\Users\USER\OneDrive\Desktop\claude\RainGuard\app\src\main\AndroidManifest.xml:13:5-60:19
+INJECTED from C:\Users\USER\OneDrive\Desktop\claude\RainGuard\app\src\main\AndroidManifest.xml:13:5-60:19
 MERGED from [com.google.android.material:material:1.12.0] C:\Users\USER\.gradle\caches\transforms-4\bde3b319900627f89f7d34d45c29c9f8\transformed\material-1.12.0\AndroidManifest.xml:22:5-20
 MERGED from [com.google.android.material:material:1.12.0] C:\Users\USER\.gradle\caches\transforms-4\bde3b319900627f89f7d34d45c29c9f8\transformed\material-1.12.0\AndroidManifest.xml:22:5-20
 MERGED from [androidx.constraintlayout:constraintlayout:2.1.4] C:\Users\USER\.gradle\caches\transforms-4\c47e04048b64c7b707efc5df7c621cfa\transformed\constraintlayout-2.1.4\AndroidManifest.xml:9:5-20
@@ -209,6 +209,16 @@ ADDED from C:\Users\USER\OneDrive\Desktop\claude\RainGuard\app\src\main\AndroidM
 		ADDED from C:\Users\USER\OneDrive\Desktop\claude\RainGuard\app\src\main\AndroidManifest.xml:53:13-37
 	android:name
 		ADDED from C:\Users\USER\OneDrive\Desktop\claude\RainGuard\app\src\main\AndroidManifest.xml:52:13-49
+activity#com.rainguard.ui.SettingsActivity
+ADDED from C:\Users\USER\OneDrive\Desktop\claude\RainGuard\app\src\main\AndroidManifest.xml:55:9-59:54
+	android:label
+		ADDED from C:\Users\USER\OneDrive\Desktop\claude\RainGuard\app\src\main\AndroidManifest.xml:58:13-45
+	android:exported
+		ADDED from C:\Users\USER\OneDrive\Desktop\claude\RainGuard\app\src\main\AndroidManifest.xml:57:13-37
+	android:theme
+		ADDED from C:\Users\USER\OneDrive\Desktop\claude\RainGuard\app\src\main\AndroidManifest.xml:59:13-51
+	android:name
+		ADDED from C:\Users\USER\OneDrive\Desktop\claude\RainGuard\app\src\main\AndroidManifest.xml:56:13-48
 uses-sdk
 INJECTED from C:\Users\USER\OneDrive\Desktop\claude\RainGuard\app\src\main\AndroidManifest.xml reason: use-sdk injection requested
 INJECTED from C:\Users\USER\OneDrive\Desktop\claude\RainGuard\app\src\main\AndroidManifest.xml

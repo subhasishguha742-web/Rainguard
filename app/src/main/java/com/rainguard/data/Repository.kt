@@ -61,6 +61,15 @@ class Repository(private val db: Db) {
             else LocationRow(it.getLong(0), it.getString(1), it.getDouble(2), it.getDouble(3))
         }
 
+    /** Get location name by id; returns "this location" if not found. */
+    fun getLocationName(locationId: Long): String {
+        val name = db.writableDatabase.rawQuery(
+            "SELECT name FROM locations WHERE id = ?",
+            arrayOf(locationId.toString())
+        ).use { if (it.moveToFirst()) it.getString(0) else null }
+        return name ?: "this location"
+    }
+
     // ---------- snapshots -----------------------------------------------------
 
     fun lastFetchAt(locationId: Long): Long? =

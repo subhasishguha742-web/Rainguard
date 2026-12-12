@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en" data-type="onboarding" data-radius="soft" data-buttons="solid" data-motion="hover">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>RainGuard Onboarding</title>
+    <meta name="description" content="Enable location and notifications to get rain alerts 48 hours ahead">
+    <meta name="page-type" content="onboarding">
+    <meta name="site-kind" content="software">
+    <meta name="theme-color" content="@color/canvas">
+    <link rel="stylesheet" href="../../../../../assets/system.css">
+    <link rel="stylesheet" href="../../../../../assets/layout.css">
+    <link rel="stylesheet" href="../../../../../assets/ui.css">
+    <link rel="stylesheet" href="../../../../../assets/motion.css">
+    <link rel="stylesheet" href="../../../../../assets/backgrounds.css">
+</head>
+<body>
+    <div class="wrap">
+        <!-- Step 1: Welcome -->
+        <section class="hero" data-enter="fade-in-up">
+            <div class="hero-content">
+                <h1>Rain alerts in <span class="accent">48 hours</span></h1>
+                <p class="sub">Get notified before it rains, drizzle or storms</p>
+                <div class="cta-row">
+                    <a href="#step2" class="btn btn-primary">Get started</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Step 2: Permissions -->
+        <section id="step2" class="card-section">
+            <h2>Enable location & notifications</h2>
+            <div class="card">
+                <div class="card-body">
+                    <p>RainGuard needs your location to forecast rain near you</p>
+                    <div class="permission-item">
+                        <span class="icon">📍</span>
+                        <span>Location access</span>
+                        <span class="status">Required</span>
+                    </div>
+                    <div class="permission-item">
+                        <span class="icon">🔔</span>
+                        <span>Notifications</span>
+                        <span class="status">Required</span>
+                    </div>
+                    <div class="permission-item">
+                        <span class="icon">🔋</span>
+                        <span>Battery optimization</span>
+                        <span class="status">Recommended</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Step 3: Setup -->
+        <section class="card-section">
+            <h2>Choose your alert threshold</h2>
+            <div class="card">
+                <div class="card-body">
+                    <p>Alert me when rain chance is at least:</p>
+                    <div class="threshold-slider">
+                        <input type="range" min="1" max="100" value="50" step="1">
+                        <div class="slider-labels">
+                            <span>1%</span>
+                            <span>50%</span>
+                            <span>100%</span>
+                        </div>
+                    </div>
+                    <p class="small">Higher threshold = fewer alerts</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Step 4: Done -->
+        <section class="hero">
+            <div class="hero-content">
+                <h1>All set!</h1>
+                <p>RainGuard will check every 15 minutes and alert you before rain</p>
+                <div class="cta-row">
+                    <a href="#home" class="btn btn-primary">Open RainGuard</a>
+                </div>
+            </div>
+        </section>
+    </div>
+</body>
+</html>

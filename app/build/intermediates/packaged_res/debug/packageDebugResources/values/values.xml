@@ -1,18 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:ns1="http://schemas.android.com/tools">
-    <color name="accent">#ff385c</color>
-    <color name="accent_lip">#ffb399</color>
-    <color name="canvas">#fefdfc</color>
-    <color name="fill_subtle">#f0efef</color>
-    <color name="hairline">#dddddd</color>
-    <color name="ink">#222222</color>
+    <color name="accent">#3D8BFD</color>
+    <color name="accent_lip">#FFE4B5</color>
+    <color name="canvas">#F2F8FF</color>
+    <color name="clear">#FFC857</color>
+    <color name="drizzle">#3CC4B8</color>
+    <color name="fill_subtle">#F3F4F6</color>
+    <color name="hairline">#E5E7EB</color>
+    <color name="ink">#1F2A44</color>
+    <color name="primary">#3D8BFD</color>
+    <color name="rain">#4D9DE0</color>
+    <color name="severe">#FF6B6B</color>
+    <color name="storm">#8E6CF0</color>
     <color name="surface">#ffffff</color>
     <color name="surface_black">#000000</color>
-    <color name="surface_idle">#f9f7f6</color>
-    <color name="surface_play">#4a4743</color>
-    <color name="tint_butter">#fff5db</color>
-    <color name="tint_mint">#ebf5f0</color>
-    <color name="tint_peach">#ffefe5</color>
+    <color name="surface_idle">#F9FAFB</color>
+    <color name="surface_play">#2C3E50</color>
+    <color name="surface_soft">#F3F7FF</color>
+    <color name="text_secondary">#7C8A9F</color>
+    <color name="tint_butter">#FFF8E0</color>
+    <color name="tint_mint">#E8F5F0</color>
+    <color name="tint_peach">#FFE8D6</color>
     <dimen name="button_height">64dp</dimen>
     <dimen name="button_radius">15dp</dimen>
     <dimen name="card_radius">10dp</dimen>
@@ -24,6 +32,7 @@
     <dimen name="spacing_16dp">16dp</dimen>
     <dimen name="spacing_24dp">24dp</dimen>
     <dimen name="spacing_32dp">32dp</dimen>
+    <dimen name="spacing_40dp">40dp</dimen>
     <dimen name="spacing_48dp">48dp</dimen>
     <dimen name="spacing_4dp">4dp</dimen>
     <dimen name="spacing_8dp">8dp</dimen>
@@ -32,23 +41,41 @@
     <dimen name="text_small">14sp</dimen>
     <dimen name="text_xsmall">12sp</dimen>
     <string name="add_place_header">Add place</string>
+    <string name="alerts">Alerts</string>
+    <string name="allow_permissions">Allow permissions</string>
     <string name="app_name">RainGuard</string>
+    <string name="cant_reach_weather">Can\'t reach the weather right now</string>
     <string name="check_every">Check every:</string>
     <string name="check_forever">Check every %s min — rescheduled</string>
     <string name="enable_notifications">Enable notifications</string>
     <string name="get_gps_fix">Use current location</string>
     <string name="getting_gps">Getting GPS fix…</string>
     <string name="gps_search_header">Location</string>
+    <string name="hourly">Hourly</string>
+    <string name="hourly_header">Hourly forecast</string>
+    <string name="last_updated_just_now">Just now</string>
     <string name="location_unavailable">Location unavailable — saved locations keep being monitored</string>
     <string name="make_primary">Make primary</string>
+    <string name="my_location">My location</string>
     <string name="my_location_label">My location</string>
-    <string name="no_places_found">No places found for \"%s\"</string>
+    <string name="next_rain_around_4pm">Rain around %1$s. Take an umbrella.</string>
+    <string name="next_storm_all_clear">Storm cleared</string>
+    <string name="no_places_found">No places found for "%s"</string>
+    <string name="no_rain_in_sight">No rain in sight</string>
     <string name="notifications_allowed">Notifications: allowed</string>
     <string name="notifications_blocked">Notifications: blocked</string>
+    <string name="offline_mode">Offline</string>
+    <string name="onboarding_add_manual">Add a place manually</string>
+    <string name="onboarding_welcome">Welcome to RainGuard</string>
+    <string name="onboarding_why_location">Weather needs your location</string>
+    <string name="onboarding_why_notifications">Rain alerts need notifications</string>
+    <string name="past">Past</string>
     <string name="pause_monitoring">Pause monitoring</string>
     <string name="paused_label">(paused)</string>
     <string name="rain_alert">Rain alert</string>
+    <string name="rain_around_4pm">Rain expected at &lt;placeholder> around 4 PM. Take an umbrella.</string>
     <string name="rain_at">Rain alert at ≥ %% chance</string>
+    <string name="refresh">Refresh</string>
     <string name="remove_location">Remove</string>
     <string name="resume_monitoring">Resume monitoring</string>
     <string name="saved_location">Saved %s</string>
@@ -56,6 +83,10 @@
     <string name="search_btn">Search</string>
     <string name="search_placeholder">Search for a place</string>
     <string name="settings">Settings</string>
+    <string name="skip_permissions">Skip for now</string>
+    <string name="temp_68f">68°F</string>
+    <string name="today">Today</string>
+    <string name="upcoming">Upcoming</string>
     <string name="vibrate">Vibrate</string>
     <style name="Theme.RainGuard" parent="Theme.MaterialComponents.Light.NoActionBar">
         <item name="colorPrimary">@color/canvas</item>
@@ -86,5 +117,15 @@
         <item name="android:paddingEnd">@dimen/spacing_16dp</item>
         <item name="android:paddingTop">@dimen/spacing_8dp</item>
         <item name="android:paddingBottom">@dimen/spacing_8dp</item>
+    </style>
+    <style name="Widget.RainGuard.Button.Tab" parent="Widget.MaterialComponents.Button">
+        <item name="backgroundTint">@color/tint_mint</item>
+        <item name="android:textColor">@color/ink</item>
+        <item name="cornerRadius">@dimen/button_radius</item>
+        <item name="android:minHeight">@dimen/spacing_40dp</item>
+        <item name="android:paddingStart">@dimen/spacing_8dp</item>
+        <item name="android:paddingEnd">@dimen/spacing_8dp</item>
+        <item name="android:paddingTop">@dimen/spacing_4dp</item>
+        <item name="android:paddingBottom">@dimen/spacing_4dp</item>
     </style>
 </resources>

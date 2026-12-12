@@ -1382,6 +1382,7 @@ color cardview_dark_background
 color cardview_light_background
 color cardview_shadow_end_color
 color cardview_shadow_start_color
+color clear
 color design_bottom_navigation_shadow_color
 color design_box_stroke_color
 color design_dark_default_color_background
@@ -1424,6 +1425,7 @@ color dim_foreground_disabled_material_dark
 color dim_foreground_disabled_material_light
 color dim_foreground_material_dark
 color dim_foreground_material_light
+color drizzle
 color error_color_material_dark
 color error_color_material_light
 color fill_subtle
@@ -1433,6 +1435,7 @@ color hairline
 color highlighted_text_material_dark
 color highlighted_text_material_light
 color ink
+color ink_secondary
 color m3_appbar_overlay_color
 color m3_assist_chip_icon_tint_color
 color m3_assist_chip_stroke_color
@@ -2089,6 +2092,7 @@ color mtrl_textinput_focused_box_stroke_color
 color mtrl_textinput_hovered_box_stroke_color
 color notification_action_color_filter
 color notification_icon_bg_color
+color primary
 color primary_dark_material_dark
 color primary_dark_material_light
 color primary_material_dark
@@ -2097,22 +2101,27 @@ color primary_text_default_material_dark
 color primary_text_default_material_light
 color primary_text_disabled_material_dark
 color primary_text_disabled_material_light
+color rain
 color ripple_material_dark
 color ripple_material_light
 color secondary_text_default_material_dark
 color secondary_text_default_material_light
 color secondary_text_disabled_material_dark
 color secondary_text_disabled_material_light
+color severe
+color storm
 color surface
 color surface_black
 color surface_idle
 color surface_play
+color surface_soft
 color switch_thumb_disabled_material_dark
 color switch_thumb_disabled_material_light
 color switch_thumb_material_dark
 color switch_thumb_material_light
 color switch_thumb_normal_material_dark
 color switch_thumb_normal_material_light
+color text_secondary
 color tint_butter
 color tint_mint
 color tint_peach
@@ -2924,6 +2933,7 @@ dimen spacing_12dp
 dimen spacing_16dp
 dimen spacing_24dp
 dimen spacing_32dp
+dimen spacing_40dp
 dimen spacing_48dp
 dimen spacing_4dp
 dimen spacing_8dp
@@ -3199,10 +3209,12 @@ id action_text
 id actions
 id activity_chooser_view_content
 id add
+id addPlaceBtn
 id alertTitle
 id aligned
 id all
 id allStates
+id allowPermBtn
 id always
 id animateToEnd
 id animateToStart
@@ -3303,10 +3315,12 @@ id edit_query
 id edit_text_id
 id elastic
 id embed
+id emptyState
 id end
 id endToStart
 id enterAlways
 id enterAlwaysCollapsed
+id errorState
 id escape
 id eventText
 id exitUntilCollapsed
@@ -3363,6 +3377,7 @@ id item_touch_helper_previous_elevation
 id jumpToEnd
 id jumpToStart
 id labeled
+id lastUpdated
 id layout
 id left
 id leftToRight
@@ -3372,6 +3387,7 @@ id line3
 id linear
 id listMode
 id list_item
+id loadingProgress
 id locList
 id m3_side_sheet
 id marquee
@@ -3443,6 +3459,8 @@ id navigation_header_container
 id never
 id neverCompleteToEnd
 id neverCompleteToStart
+id nextRain
+id nextStorm
 id noScroll
 id noState
 id none
@@ -3453,6 +3471,7 @@ id notification_background
 id notification_main_column
 id notification_main_column_container
 id off
+id offlineState
 id on
 id onInterceptTouchReturnSwipe
 id open_search_bar_text_view
@@ -3479,11 +3498,13 @@ id parentPanel
 id parentRelative
 id parent_matrix
 id password_toggle
+id pastRadio
 id path
 id pathRelative
 id peekHeight
 id percent
 id pin
+id placeName
 id position
 id postLayout
 id pressed
@@ -3492,6 +3513,9 @@ id progress_horizontal
 id radio
 id ratio
 id rectangles
+id recyclerEmptyState
+id recyclerView
+id refreshBtn
 id report_drawn
 id requestNotifBtn
 id reverseSawtooth
@@ -3526,6 +3550,8 @@ id search_voice_btn
 id select_dialog_listview
 id selected
 id selection_type
+id sensitivityBar
+id sensitivityLabel
 id sharedValueSet
 id sharedValueUnset
 id shortcut
@@ -3534,6 +3560,7 @@ id showHome
 id showTitle
 id sin
 id skipCollapsed
+id skipPermBtn
 id skipped
 id slide
 id snackbar_action
@@ -3565,8 +3592,14 @@ id stop
 id stretch
 id submenuarrow
 id submit_area
+id summaryText
 id supportScrollUp
+id tabAlerts
+id tabGroup
+id tabHourly
 id tabMode
+id tabSettings
+id tabToday
 id tag_accessibility_actions
 id tag_accessibility_clickable_spans
 id tag_accessibility_heading
@@ -3580,6 +3613,7 @@ id tag_transition_group
 id tag_unhandled_key_event_manager
 id tag_unhandled_key_listeners
 id tag_window_insets_animation_callback
+id temperature
 id text
 id text2
 id textEnd
@@ -3621,6 +3655,7 @@ id unchecked
 id uniform
 id unlabeled
 id up
+id upcomingRadio
 id useLogo
 id vertical_only
 id vibrationCheck
@@ -3756,6 +3791,8 @@ layout abc_search_view
 layout abc_select_dialog_material
 layout abc_tooltip
 layout activity_main
+layout activity_onboarding
+layout alerts
 layout custom_dialog
 layout design_bottom_navigation_item
 layout design_bottom_sheet_dialog
@@ -3772,6 +3809,8 @@ layout design_navigation_menu
 layout design_navigation_menu_item
 layout design_text_input_end_icon
 layout design_text_input_start_icon
+layout home
+layout hourly
 layout ime_base_split_test_activity
 layout ime_secondary_split_test_activity
 layout m3_alert_dialog
@@ -3834,6 +3873,7 @@ layout notification_template_part_time
 layout select_dialog_item_material
 layout select_dialog_multichoice_material
 layout select_dialog_singlechoice_material
+layout settings
 layout support_simple_spinner_dropdown_item
 mipmap ic_launcher
 mipmap ic_launcher_round
@@ -3866,6 +3906,8 @@ string abc_shareactionprovider_share_with
 string abc_shareactionprovider_share_with_application
 string abc_toolbar_collapse_description
 string add_place_header
+string alerts
+string allow_permissions
 string androidx_startup
 string app_name
 string appbar_scrolling_view_behavior
@@ -3882,6 +3924,7 @@ string call_notification_hang_up_action
 string call_notification_incoming_text
 string call_notification_ongoing_text
 string call_notification_screening_text
+string cant_reach_weather
 string character_counter_content_description
 string character_counter_overflowed_content_description
 string character_counter_pattern
@@ -3898,8 +3941,11 @@ string get_gps_fix
 string getting_gps
 string gps_search_header
 string hide_bottom_view_on_scroll_behavior
+string hourly
+string hourly_header
 string icon_content_description
 string item_view_role_description
+string last_updated_just_now
 string location_unavailable
 string m3_exceed_max_badge_text_suffix
 string m3_ref_typeface_brand_medium
@@ -4002,11 +4048,21 @@ string mtrl_switch_track_decoration_path
 string mtrl_switch_track_path
 string mtrl_timepicker_cancel
 string mtrl_timepicker_confirm
+string my_location
 string my_location_label
+string next_rain_around_4pm
+string next_storm_all_clear
 string no_places_found
+string no_rain_in_sight
 string notifications_allowed
 string notifications_blocked
+string offline_mode
+string onboarding_add_manual
+string onboarding_welcome
+string onboarding_why_location
+string onboarding_why_notifications
 string password_toggle_content_description
+string past
 string path_password_eye
 string path_password_eye_mask_strike_through
 string path_password_eye_mask_visible
@@ -4014,7 +4070,9 @@ string path_password_strike_through
 string pause_monitoring
 string paused_label
 string rain_alert
+string rain_around_4pm
 string rain_at
+string refresh
 string remove_location
 string resume_monitoring
 string saved_location
@@ -4028,7 +4086,11 @@ string searchview_navigation_content_description
 string settings
 string side_sheet_accessibility_pane_title
 string side_sheet_behavior
+string skip_permissions
 string status_bar_notification_info_overflow
+string temp_68f
+string today
+string upcoming
 string vibrate
 style AlertDialog_AppCompat
 style AlertDialog_AppCompat_Light
@@ -5158,6 +5220,7 @@ style Widget_MaterialComponents_Toolbar_Surface
 style Widget_MaterialComponents_Tooltip
 style Widget_RainGuard_Button_Icon
 style Widget_RainGuard_Button_Primary
+style Widget_RainGuard_Button_Tab
 style Widget_Support_CoordinatorLayout
 styleable ActionBar background backgroundSplit backgroundStacked contentInsetEnd contentInsetEndWithActions contentInsetLeft contentInsetRight contentInsetStart contentInsetStartWithNavigation customNavigationLayout displayOptions divider elevation height hideOnContentScroll homeAsUpIndicator homeLayout icon indeterminateProgressStyle itemPadding logo navigationMode popupTheme progressBarPadding progressBarStyle subtitle subtitleTextStyle title titleTextStyle
 styleable ActionBarLayout android_layout_gravity

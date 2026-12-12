@@ -1,9 +1,0 @@
-C:\Users\USER\OneDrive\Desktop\claude\RainGuard\app\src\test\java\com\rainguard\network\OpenMeteoClientTest.kt
-C:\Users\USER\OneDrive\Desktop\claude\RainGuard\app\src\test\java\com\rainguard\data\DbTest.kt
-C:\Users\USER\OneDrive\Desktop\claude\RainGuard\app\src\test\java\com\rainguard\worker\WorkerCancelTest.kt
-C:\Users\USER\OneDrive\Desktop\claude\RainGuard\app\src\test\java\com\rainguard\engine\DetectionEngineTest.kt
-C:\Users\USER\OneDrive\Desktop\claude\RainGuard\app\src\test\java\com\rainguard\notification\NotificationHelperTest.kt
-C:\Users\USER\OneDrive\Desktop\claude\RainGuard\app\src\test\java\com\rainguard\network\DebugTest.kt
-C:\Users\USER\OneDrive\Desktop\claude\RainGuard\app\src\test\java\com\rainguard\worker\AlarmReceiverTest.kt
-C:\Users\USER\OneDrive\Desktop\claude\RainGuard\app\src\test\java\com\rainguard\data\RepositoryTest.kt
-C:\Users\USER\OneDrive\Desktop\claude\RainGuard\app\src\test\java\com\rainguard\engine\ReminderSchedulerTest.kt
