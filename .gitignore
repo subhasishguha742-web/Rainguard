@@ -1,15 +1,10 @@
-﻿# Environment secrets
-.env
-.env.*
-!.env.example
-
-# Graphify temporary files and generated AST cache
-graphify-out/.rebuild.lock
-graphify-out/cache/ast/
-
-# Python temporary files
-__pycache__/
-*.py[cod]
-.pytest_cache/
-# Playwright CLI output (may contain credentials)
-.playwright-cli/
+﻿.gradle/
+build/
+app/build/
+local.properties
+*.apk
+*.aab
+*.jks
+*.keystore
+.idea/
+gradle/wrapper/dists/
