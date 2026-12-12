@@ -8,5 +8,7 @@ local.properties
 *.keystore
 .idea/
 gradle/wrapper/dists/
-graphify-out/.pending_changes
 graphify-out/cache/
+graphify-out/.pending_changes
+graphify-out/.rebuild.lock
+graphify-out/.claude-hooks/rebuild.lock
