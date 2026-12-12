@@ -4,36 +4,31 @@ import android.Manifest
 import android.app.AlertDialog
 import android.content.Context
 import android.content.DialogInterface
-import android.content.Intent
 import android.content.pm.PackageManager
-import android.location.Location
-import android.location.LocationManager
 import android.os.Bundle
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageView
+import android.widget.RadioButton
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
-import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.rainguard.R
 import com.rainguard.data.Db
-import com.rainguard.data.LocationRow
 import com.rainguard.data.Repository
+import com.rainguard.engine.HourlyForecast
 import com.rainguard.network.OpenMeteoClient
 import com.rainguard.notification.NotificationHelper
-import com.rainguard.worker.BootReceiver
+import org.json.JSONObject
 import java.time.Instant
 import java.time.ZoneId
+import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
-import java.util.List
-import java.util.concurrent.TimeUnit
 
 class AlertsActivity : AppCompatActivity() {
 
@@ -44,6 +39,8 @@ class AlertsActivity : AppCompatActivity() {
         private val LOC_PERM = 2002
     }
 
+    private lateinit var adapter: AlertsAdapter
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.alerts)
@@ -52,33 +49,14 @@ class AlertsActivity : AppCompatActivity() {
         val notifGranted = NotificationHelper.ensureNotificationPermission(this)
         val locationGranted = checkLocationPermission()
 
-        if (notifGranted && locationGranted) {
-            // Both permissions granted, load weather data
-            loadWeatherData()
+        if (!notifGranted || !locationGranted) {
+            showPermissionDeniedState()
             return
         }
 
-        // Set up refresh button
-        findViewById<View>(R.id.refreshBtn).setOnClickListener {
-            loadWeatherData()
-        }
-
-        // Set up tab navigation click listeners
-        findViewById<View>(R.id.tabHome).setOnClickListener {
-            // Navigate to home
-        }
-
-        findViewById<View>(R.id.tabHourly).setOnClickListener {
-            // Navigate to hourly
-        }
-
-        findViewById<View>(R.id.tabAlerts).setOnClickListener {
-            // Already on alerts screen
-        }
-
-        findViewById<View>(R.id.tabSettings).setOnClickListener {
-            // Navigate to settings
-        }
+        setupRecyclerView()
+        setupTabListeners()
+        loadWeatherData()
     }
 
     private fun checkLocationPermission(): Boolean {
@@ -88,158 +66,96 @@ class AlertsActivity : AppCompatActivity() {
             ActivityCompat.checkSelfPermission(this, coarse) == PackageManager.PERMISSION_GRANTED
     }
 
-    private fun requestPermissions() {
-        val fine = Manifest.permission.ACCESS_FINE_LOCATION
-        val coarse = Manifest.permission.ACCESS_COARSE_LOCATION
-        ActivityCompat.requestPermissions(this, arrayOf(fine, coarse), LOC_PERM)
+    private fun showPermissionDeniedState() {
+        findViewById<TextView>(R.id.errorState).text =
+            "Location permission required — saved locations keep being monitored"
+        findViewById<TextView>(R.id.errorState).visibility = View.VISIBLE
     }
 
-    private enum class LoadState { LOADING, LOADED, ERROR, EMPTY }
+    private fun setupRecyclerView() {
+        adapter = AlertsAdapter { alertItem ->
+            showDetailsDialog(this, alertItem)
+        }
+        findViewById<RecyclerView>(R.id.recyclerView).apply {
+            layoutManager = LinearLayoutManager(this@AlertsActivity)
+            adapter = this@AlertsActivity.adapter
+        }
+    }
 
-    private var currentState = LoadState.LOADING
+    private fun setupTabListeners() {
+        findViewById<RadioButton>(R.id.upcomingRadio).setOnCheckedChangeListener { _, _ ->
+            loadUpcomingAlerts()
+        }
+        findViewById<RadioButton>(R.id.pastRadio).setOnCheckedChangeListener { _, _ ->
+            loadPastAlerts()
+        }
+        // Start with upcoming
+        loadUpcomingAlerts()
+    }
 
     private fun loadWeatherData() {
-        // Read cached weather data from repository
         val locations = repo.getAllLocations()
         if (locations.isEmpty()) {
-            showNoPlaceState()
+            findViewById<TextView>(R.id.emptyState).visibility = View.VISIBLE
             return
         }
+        loadUpcomingAlerts()
+    }
 
-        // Load weather for the primary location
+    private fun loadUpcomingAlerts() {
+        val locations = repo.getAllLocations()
+        if (locations.isEmpty()) return
         val primary = locations.first { it.isPrimary }
-        val summary = buildSummary(primary)
-        updateSummary(summary)
+        val forecast = client.fetchForecast(primary.lat, primary.lon) ?: return
 
-        // Load current weather
-        setState(LoadState.LOADING)
-        Thread {
-            val current = client.currentWeather(primary.lat, primary.lon)
-            runOnUiThread {
-                if (current == null || current.isBlank()) {
-                    setState(LoadState.ERROR)
-                } else {
-                    updateCurrentWeather(current)
-                    setState(LoadState.LOADED)
-                }
-            }
-        }.start()
+        // Convert forecasts to alert items
+        val alertItems = forecast.mapIndexedNotNull { index, hour ->
+            val precip = hour.precipitation + hour.rain + hour.showers
+            if (precip > 0.1) {
+                AlertItem(
+                    id = "${primary.id}-${index}",
+                    what = getAlertType(hour.weatherCode),
+                    startsAt = formatTime(hour.time),
+                    severity = getSeverity(hour),
+                    reminderStatus = "Will notify ${hour.zonedTime.minute} min before",
+                    place = primary.name
+                )
+            } else null
+        }
 
-        // Load forecast for alerts
-        Thread {
-            val forecast = client.alertsForecast(primary.lat, primary.lon)
-            runOnUiThread {
-                if (forecast == null || forecast.isEmpty()) {
-                    updateAlerts(null)
-                    setState(LoadState.ERROR)
-                } else {
-                    updateAlerts(forecast)
-                    setState(LoadState.LOADED)
-                }
-            }
-        }.start()
+        adapter.submitList(alertItems)
+        findViewById<TextView>(R.id.errorState).visibility = View.GONE
+        findViewById<TextView>(R.id.emptyState).visibility =
+            if (alertItems.isEmpty()) View.VISIBLE else View.GONE
+        findViewById<RecyclerView>(R.id.recyclerView).visibility =
+            if (alertItems.isEmpty()) View.GONE else View.VISIBLE
     }
 
-    private fun setState(state: LoadState) {
-        currentState = state
-        when (state) {
-            LoadState.LOADING -> {
-                findViewById<View>(R.id.loadingProgress).visibility = View.VISIBLE
-                findViewById<View>(R.id.recyclerView).visibility = View.GONE
-                findViewById<View>(R.id.errorState).visibility = View.GONE
-                findViewById<View>(R.id.emptyState).visibility = View.GONE
-                findViewById<View>(R.id.recyclerEmptyState).visibility = View.GONE
-            }
-            LoadState.LOADED -> {
-                findViewById<View>(R.id.loadingProgress).visibility = View.GONE
-                findViewById<View>(R.id.recyclerView).visibility = View.VISIBLE
-                // Update adapter data
-                val adapter = recyclerView.adapter as? AlertsAdapter
-                adapter?.notifyDataSetChanged()
-            }
-            LoadState.ERROR -> {
-                findViewById<View>(R.id.loadingProgress).visibility = View.GONE
-                findViewById<View>(R.id.errorState).visibility = View.VISIBLE
-                findViewById<View>(R.id.recyclerView).visibility = View.GONE
-                findViewById<View>(R.id.emptyState).visibility = View.GONE
-                findViewById<View>(R.id.recyclerEmptyState).visibility = View.GONE
-            }
-            LoadState.EMPTY -> {
-                findViewById<View>(R.id.loadingProgress).visibility = View.GONE
-                findViewById<View>(R.id.errorState).visibility = View.GONE
-                findViewById<View>(R.id.recyclerView).visibility = View.GONE
-                findViewById<View>(R.id.emptyState).visibility = View.VISIBLE
-                findViewById<View>(R.id.recyclerEmptyState).visibility = View.GONE
-            }
+    private fun loadPastAlerts() {
+        adapter.submitList(emptyList())
+    }
+
+    private fun getAlertType(code: Int): String = when {
+        code in listOf(51, 53, 55, 56, 57) -> "Drizzle"
+        code in listOf(61, 63, 65, 66, 67, 80, 81, 82) -> "Rain"
+        code in listOf(95, 96, 99) -> "Storm"
+        else -> "Weather"
+    }
+
+    private fun getSeverity(hour: HourlyForecast): String {
+        val rain = hour.precipitation + hour.rain + hour.showers
+        return when {
+            hour.weatherCode in listOf(95, 96, 99) ->
+                "severe"
+            rain >= 0.5 -> "high_confidence"
+            rain >= 0.1 -> "strong"
+            else -> "warning"
         }
     }
 
-    private fun buildSummary(primary: LocationRow): String {
-        val now = Instant.now()
-        val todayStr = now.atZone(ZoneId.systemDefault()).toLocalDate().toString()
-        return "Rain around 4 PM, take an umbrella for ${primary.name} — $todayStr"
-    }
-
-    private fun updateSummary(summary: String) {
-        findViewById<TextView>(R.id.summaryText).text = summary
-    }
-
-    private fun updateCurrentWeather(weather: String?) {
-        findViewById<TextView>(R.id.temperature).text = weather
-    }
-
-    private fun updateAlerts(alerts: List<AlertItem>?) {
-        when (alerts) {
-            null -> findViewById<TextView>(R.id.errorState).text = "Can't reach the weather right now"
-            else -> {
-                val adapter = AlertsAdapter(alerts)
-                findViewById<RecyclerView>(R.id.recyclerView).adapter = adapter
-            }
-        }
-    }
-
-    private fun showNoPlaceState() {
-        findViewById<TextView>(R.id.summaryText).text = "Add a place to get started"
-        findViewById<TextView>(R.id.temperature).text = ""
-        findViewById<View>(R.id.loadingProgress).visibility = View.GONE
-        findViewById<View>(R.id.recyclerView).visibility = View.GONE
-        findViewById<View>(R.id.errorState).visibility = View.GONE
-        findViewById<View>(R.id.emptyState).visibility = View.VISIBLE
-        findViewById<View>(R.id.recyclerEmptyState).visibility = View.GONE
-    }
-
-    // ---------- tab switch handling ----------
-
-    private fun setupTabSwitch() {
-        val upcomingRadio = findViewById<android.widget.RadioButton>(R.id.upcomingRadio)
-        val pastRadio = findViewById<android.widget.RadioButton>(R.id.pastRadio)
-
-        upcomingRadio.setOnCheckedChangeListener { _, isChecked ->
-            if (isChecked) {
-                // Show upcoming alerts
-                val alerts = getUpcomingAlerts()
-                updateAlerts(alerts)
-            }
-        }
-
-        pastRadio.setOnCheckedChangeListener { _, isChecked ->
-            if (isChecked) {
-                // Show past alerts with place filter
-                val place = findViewById<TextView>(R.id.placeFilter).text.toString()
-                val alerts = getPastAlerts(place)
-                updateAlerts(alerts)
-            }
-        }
-    }
-
-    private fun getUpcomingAlerts(): List<AlertItem> {
-        // Query repository for upcoming alerts
-        return repo.getUpcomingAlerts()
-    }
-
-    private fun getPastAlerts(placeFilter: String): List<AlertItem> {
-        // Query repository for past alerts with place filter
-        return repo.getPastAlerts(placeFilter)
+    private fun formatTime(instant: Instant): String {
+        return instant.atZone(ZoneId.systemDefault())
+            .format(DateTimeFormatter.ofPattern("h:mm a"))
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>,
@@ -248,93 +164,65 @@ class AlertsActivity : AppCompatActivity() {
         if (grantResults.isNotEmpty() && grantResults.all { it == PackageManager.PERMISSION_GRANTED }) {
             loadWeatherData()
         } else {
-            Toast.makeText(this, "Location permission not granted — saved locations keep being monitored", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "Location permission not granted — saved locations keep being monitored",
+                Toast.LENGTH_LONG).show()
         }
     }
 }
 
-/** Data class for alert items. */
+/** Data class for alert items displayed in the UI. */
 data class AlertItem(
     val id: String,
-    val what: String,  // rain type
-    val startsAt: String,  // "around 4 PM"
-    val severity: String,  // "moderate" + emoji
-    val reminderStatus: String,  // "We'll remind you 6 hours before"
-    val place: String  // location name
+    val what: String,
+    val startsAt: String,
+    val severity: String,
+    val reminderStatus: String,
+    val place: String
 )
 
 /** DiffUtil.ItemCallback for Alerts items with stable IDs. */
-class AlertsDiffUtil : DiffUtil.ItemCallback<AlertsViewHolder>() {
-    override fun areItemsTheSame(oldItem: AlertsViewHolder, newItem: AlertsViewHolder): Boolean {
-        return oldItem.id == newItem.id
-    }
-
-    override fun areContentsTheSame(oldItem: AlertsViewHolder, newItem: AlertsViewHolder): Boolean {
-        return oldItem.what == newItem.what &&
-            oldItem.startsAt == newItem.startsAt &&
-            oldItem.severity == newItem.severity &&
-            oldItem.reminderStatus == newItem.reminderStatus
-    }
+class AlertsDiffCallback : DiffUtil.ItemCallback<AlertItem>() {
+    override fun areItemsTheSame(oldItem: AlertItem, newItem: AlertItem): Boolean = oldItem.id == newItem.id
+    override fun areContentsTheSame(oldItem: AlertItem, newItem: AlertItem): Boolean = oldItem == newItem
 }
 
-/** ViewHolder for alerts cards with stable ID support. */
-class AlertsViewHolder(view: View) : RecyclerView.ViewHolder(view) {
-    val whatText: TextView = view.findViewById(R.id.whatText)
-    val whenText: TextView = view.findViewById(R.id.whenText)
-    val severityText: TextView = view.findViewById(R.id.severityText)
-    val reminderText: TextView = view.findViewById(R.id.reminderText)
-    val placeText: TextView = view.findViewById(R.id.placeText)
-
-    init {
-        view.setOnClickListener {
-            val alert = alerts[adapterPosition]
-            showDetailsDialog(it.context, alert)
-        }
-    }
-}
-
-/** Adapter for the alerts RecyclerView with DiffUtil support. */
-class AlertsAdapter(private val alerts: List<AlertItem>) : RecyclerView.Adapter<AlertsViewHolder>() {
+/** Adapter using ListAdapter for DiffUtil support. */
+class AlertsAdapter(
+    private val onItemClick: (AlertItem) -> Unit
+) : ListAdapter<AlertItem, AlertsViewHolder>(AlertsDiffCallback()) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): AlertsViewHolder {
         val view = LayoutInflater.from(parent.context)
-            .inflate(R.layout.alerts_row, parent, false)
-        return AlertsViewHolder(view)
+            .inflate(android.R.layout.simple_list_item_2, parent, false)
+        return AlertsViewHolder(view, onItemClick)
     }
 
-    override fun getItemId(position: Int): Long {
-        // Return stable ID based on alert id
-        return alerts[position].let { it.id.toLong() }
+    override fun onBindViewHolder(holder: AlertsViewHolder, position: Int) {
+        holder.bind(getItem(position))
     }
+}
 
-    override fun getItemCount(): Int = alerts.size
+/** ViewHolder for alerts cards. */
+class AlertsViewHolder(
+    view: View,
+    private val onItemClick: (AlertItem) -> Unit
+) : RecyclerView.ViewHolder(view) {
 
-    fun updateList(newAlerts: List<AlertItem>) {
-        val diff = AlertsDiffUtil.calculateDiff(this, newAlerts)
-        dispatchUpdates(diff)
-    }
+    private val text1: TextView = view.findViewById(android.R.id.text1)
+    private val text2: TextView = view.findViewById(android.R.id.text2)
 
-    private fun dispatchUpdates(diff: DiffUtil.DiffResult) {
-        diff.runUpdates {
-            this@AlertsAdapter.notifyItemChanged(position, payload)
-        }
-        diff.runRemoved { position ->
-            notifyItemRemoved(position)
-        }
-        diff.runAdded { position ->
-            notifyItemInserted(position)
-        }
-        diff.runMoved { oldPosition, newPosition ->
-            notifyItemMoved(oldPosition, newPosition)
-        }
+    fun bind(item: AlertItem) {
+        text1.text = "${item.what} • ${item.startsAt} • ${item.place}"
+        text2.text = "${item.severity} • ${item.reminderStatus}"
+        itemView.setOnClickListener { onItemClick(item) }
     }
 }
 
 /** Shows details dialog for a tapped alerts card. */
 fun showDetailsDialog(context: Context, alert: AlertItem) {
-    val builder = AlertDialog.Builder(context)
-    builder.setTitle("Alert Details")
-    builder.setMessage("What: ${alert.what}\nWhen: ${alert.startsAt}\nSeverity: ${alert.severity}\nReminder: ${alert.reminderStatus}")
-    builder.setPositiveButton("OK", DialogInterface.OnClickListener { _, _ -> })
-    builder.show()
+    AlertDialog.Builder(context)
+        .setTitle("Alert Details")
+        .setMessage("Type: ${alert.what}\nWhen: ${alert.startsAt}\nSeverity: ${alert.severity}\nLocation: ${alert.place}")
+        .setPositiveButton("OK", DialogInterface.OnClickListener { _, _ -> })
+        .show()
 }

@@ -2,7 +2,6 @@ package com.rainguard.ui
 
 import android.Manifest
 import android.app.AlertDialog
-import android.app.settings.SettingsEnums
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager

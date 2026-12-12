@@ -98,6 +98,26 @@ class OpenMeteoClient(
     fun fetchForecast(lat: Double, lon: Double): List<HourlyForecast>? =
         fetchRaw(lat, lon)?.let { parseForecast(it) }
 
+    /** Current temperature as a formatted string, or null if fetch failed. */
+    fun currentWeather(lat: Double, lon: Double): String? {
+        val forecast = fetchForecast(lat, lon) ?: return null
+        val now = forecast.firstOrNull() ?: return null
+        return "${now.temperature.toInt()}°F"
+    }
+
+    /** Next rain forecast as a formatted string, or null if fetch failed. */
+    fun forecast(lat: Double, lon: Double): String? {
+        val forecast = fetchForecast(lat, lon) ?: return null
+        val today = forecast.firstOrNull() ?: return null
+        return nextRainMessage(today)
+    }
+
+    private fun nextRainMessage(first: HourlyForecast): String {
+        val rain = first.precipitation + first.rain + first.showers
+        return if (rain > 0.1) "Rain around ${first.zonedTime.hour}:00"
+        else "No rain expected today"
+    }
+
     fun forecastUrl(lat: Double, lon: Double): String =
         "$BASE_URL?latitude=$lat&longitude=$lon" +
             "&hourly=${HOURLY_VARS.joinToString(",")}" +

@@ -85,7 +85,7 @@ class HomeActivity : AppCompatActivity() {
 
     private enum class LoadState { LOADING, LOADED, ERROR, EMPTY }
 
-private var currentState = LoadState.LOADING
+    private var currentState = LoadState.LOADING
 
     private fun loadWeatherData() {
         // Read cached weather data from repository

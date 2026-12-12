@@ -1,39 +1,27 @@
 package com.rainguard.ui
 
 import android.Manifest
-import android.app.AlertDialog
-import android.content.Context
-import android.content.DialogInterface
-import android.content.Intent
 import android.content.pm.PackageManager
-import android.location.Location
-import android.location.LocationManager
 import android.os.Bundle
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
-import androidx.lifecycle.ViewModelProvider
-import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.ListAdapter
+import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.rainguard.R
 import com.rainguard.data.Db
-import com.rainguard.data.LocationRow
 import com.rainguard.data.Repository
 import com.rainguard.network.OpenMeteoClient
 import com.rainguard.notification.NotificationHelper
-import com.rainguard.worker.BootReceiver
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import java.util.List
-import java.util.concurrent.TimeUnit
 
 class HourlyActivity : AppCompatActivity() {
 
@@ -44,41 +32,21 @@ class HourlyActivity : AppCompatActivity() {
         private val LOC_PERM = 2001
     }
 
+    private lateinit var adapter: HourlyAdapter
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.hourly)
 
-        // Check if permissions are already granted
-        val notifGranted = NotificationHelper.ensureNotificationPermission(this)
         val locationGranted = checkLocationPermission()
 
-        if (notifGranted && locationGranted) {
-            // Both permissions granted, load weather data
-            loadWeatherData()
+        if (!locationGranted) {
+            showPermissionDeniedState()
             return
         }
 
-        // Set up refresh button
-        findViewById<View>(R.id.refreshBtn).setOnClickListener {
-            loadWeatherData()
-        }
-
-        // Set up tab navigation click listeners
-        findViewById<View>(R.id.tabHome).setOnClickListener {
-            // Navigate to home
-        }
-
-        findViewById<View>(R.id.tabHourly).setOnClickListener {
-            // Already on hourly screen
-        }
-
-        findViewById<View>(R.id.tabAlerts).setOnClickListener {
-            // Navigate to alerts
-        }
-
-        findViewById<View>(R.id.tabSettings).setOnClickListener {
-            // Navigate to settings
-        }
+        setupRecyclerView()
+        loadWeatherData()
     }
 
     private fun checkLocationPermission(): Boolean {
@@ -88,127 +56,72 @@ class HourlyActivity : AppCompatActivity() {
             ActivityCompat.checkSelfPermission(this, coarse) == PackageManager.PERMISSION_GRANTED
     }
 
-    private fun requestPermissions() {
-        val fine = Manifest.permission.ACCESS_FINE_LOCATION
-        val coarse = Manifest.permission.ACCESS_COARSE_LOCATION
-        ActivityCompat.requestPermissions(this, arrayOf(fine, coarse), LOC_PERM)
+    private fun showPermissionDeniedState() {
+        findViewById<android.widget.TextView>(R.id.errorState).text =
+            "Location permission required — saved locations keep being monitored"
+        findViewById<android.widget.TextView>(R.id.errorState).visibility = android.view.View.VISIBLE
     }
 
-    private enum class LoadState { LOADING, LOADED, ERROR, EMPTY }
-
-    private var currentState = LoadState.LOADING
+    private fun setupRecyclerView() {
+        adapter = HourlyAdapter { item ->
+            // No details dialog - simple list for now
+        }
+        findViewById<RecyclerView>(R.id.recyclerView).apply {
+            layoutManager = LinearLayoutManager(this@HourlyActivity)
+            adapter = this@HourlyActivity.adapter
+        }
+    }
 
     private fun loadWeatherData() {
-        // Read cached weather data from repository
         val locations = repo.getAllLocations()
         if (locations.isEmpty()) {
-            showNoPlaceState()
+            findViewById<android.widget.TextView>(R.id.emptyState).visibility = android.view.View.VISIBLE
             return
         }
 
-        // Load weather for the primary location
         val primary = locations.first { it.isPrimary }
-        val summary = buildSummary(primary)
-        updateSummary(summary)
+        findViewById<android.widget.TextView>(R.id.errorState).visibility = android.view.View.GONE
 
-        // Load current weather
-        setState(LoadState.LOADING)
         Thread {
-            val current = client.currentWeather(primary.lat, primary.lon)
-            runOnUiThread {
-                if (current == null || current.isBlank()) {
-                    setState(LoadState.ERROR)
-                } else {
-                    updateCurrentWeather(current)
-                    setState(LoadState.LOADED)
-                }
-            }
-        }.start()
-
-        // Load forecast for hourly data
-        Thread {
-            val forecast = client.hourlyForecast(primary.lat, primary.lon)
+            val forecast = client.fetchForecast(primary.lat, primary.lon)
             runOnUiThread {
                 if (forecast == null || forecast.isEmpty()) {
-                    updateHourly(null)
-                    setState(LoadState.ERROR)
+                    findViewById<android.widget.TextView>(R.id.errorState).text = "Can't reach the weather"
+                    findViewById<android.widget.TextView>(R.id.errorState).visibility = android.view.View.VISIBLE
+                    findViewById<RecyclerView>(R.id.recyclerView).visibility = android.view.View.GONE
+                    findViewById<android.widget.TextView>(R.id.emptyState).visibility = android.view.View.GONE
                 } else {
-                    updateHourly(forecast)
-                    setState(LoadState.LOADED)
+                    val items = forecast.take(24).mapIndexed { index, hour ->
+                        HourlyItem(
+                            position = index,
+                            time = formatTime(hour.time),
+                            temp = "${hour.temperature.toInt()}°F",
+                            condition = getCondition(hour.weatherCode),
+                            precip = hour.precipitation,
+                            wind = "${hour.windSpeed.toInt()} km/h"
+                        )
+                    }
+                    adapter.submitList(items)
+                    findViewById<RecyclerView>(R.id.recyclerView).visibility = android.view.View.VISIBLE
+                    findViewById<android.widget.TextView>(R.id.emptyState).visibility =
+                        if (items.isEmpty()) android.view.View.VISIBLE else android.view.View.GONE
                 }
             }
         }.start()
     }
 
-    private fun setState(state: LoadState) {
-        currentState = state
-        when (state) {
-            LoadState.LOADING -> {
-                findViewById<View>(R.id.loadingProgress).visibility = View.VISIBLE
-                findViewById<View>(R.id.recyclerView).visibility = View.GONE
-                findViewById<View>(R.id.errorState).visibility = View.GONE
-                findViewById<View>(R.id.emptyState).visibility = View.GONE
-                findViewById<View>(R.id.recyclerEmptyState).visibility = View.GONE
-            }
-            LoadState.LOADED -> {
-                findViewById<View>(R.id.loadingProgress).visibility = View.GONE
-                findViewById<View>(R.id.recyclerView).visibility = View.VISIBLE
-                // Update adapter data
-                val adapter = recyclerView.adapter as? HourlyAdapter
-                adapter?.notifyDataSetChanged()
-            }
-            LoadState.ERROR -> {
-                findViewById<View>(R.id.loadingProgress).visibility = View.GONE
-                findViewById<View>(R.id.errorState).visibility = View.VISIBLE
-                findViewById<View>(R.id.recyclerView).visibility = View.GONE
-                findViewById<View>(R.id.emptyState).visibility = View.GONE
-                findViewById<View>(R.id.recyclerEmptyState).visibility = View.GONE
-            }
-            LoadState.EMPTY -> {
-                findViewById<View>(R.id.loadingProgress).visibility = View.GONE
-                findViewById<View>(R.id.errorState).visibility = View.GONE
-                findViewById<View>(R.id.recyclerView).visibility = View.GONE
-                findViewById<View>(R.id.emptyState).visibility = View.VISIBLE
-                findViewById<View>(R.id.recyclerEmptyState).visibility = View.GONE
-            }
-        }
+    private fun formatTime(instant: Instant): String {
+        return instant.atZone(ZoneId.systemDefault())
+            .format(DateTimeFormatter.ofPattern("h:mm a"))
     }
 
-    private fun buildSummary(primary: LocationRow): String {
-        val now = Instant.now()
-        val todayStr = now.atZone(ZoneId.systemDefault()).toLocalDate().toString()
-        return "Rain around 4 PM, take an umbrella for ${primary.name} — $todayStr"
+    private fun getCondition(code: Int): String = when {
+        code in listOf(51, 53, 55, 56, 57) -> "Drizzle"
+        code in listOf(61, 63, 65, 66, 67, 80, 81, 82) -> "Rain"
+        code in listOf(95, 96, 99) -> "Storm"
+        code in 0..3 -> "Clear"
+        else -> "Cloudy"
     }
-
-    private fun updateSummary(summary: String) {
-        findViewById<TextView>(R.id.summaryText).text = summary
-    }
-
-    private fun updateCurrentWeather(weather: String?) {
-        findViewById<TextView>(R.id.temperature).text = weather
-    }
-
-    private fun updateHourly(forecast: List<HourlyForecast>?) {
-        when (forecast) {
-            null -> findViewById<TextView>(R.id.errorState).text = "Can't reach the weather right now"
-            else -> {
-                val adapter = HourlyAdapter(forecast)
-                findViewById<RecyclerView>(R.id.recyclerView).adapter = adapter
-            }
-        }
-    }
-
-    private fun showNoPlaceState() {
-        findViewById<TextView>(R.id.summaryText).text = "Add a place to get started"
-        findViewById<TextView>(R.id.temperature).text = ""
-        findViewById<View>(R.id.loadingProgress).visibility = View.GONE
-        findViewById<View>(R.id.recyclerView).visibility = View.GONE
-        findViewById<View>(R.id.errorState).visibility = View.GONE
-        findViewById<View>(R.id.emptyState).visibility = View.VISIBLE
-        findViewById<View>(R.id.recyclerEmptyState).visibility = View.GONE
-    }
-
-    // ---------- tap-to-refresh ----------
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>,
                                             grantResults: IntArray) {
@@ -216,93 +129,56 @@ class HourlyActivity : AppCompatActivity() {
         if (grantResults.isNotEmpty() && grantResults.all { it == PackageManager.PERMISSION_GRANTED }) {
             loadWeatherData()
         } else {
-            Toast.makeText(this, "Location permission not granted — saved locations keep being monitored", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "Location permission not granted — saved locations keep being monitored",
+                Toast.LENGTH_LONG).show()
         }
     }
 }
 
-/** DiffUtil.ItemCallback for Hourly forecast items with stable IDs. */
-class HourlyDiffUtil : DiffUtil.ItemCallback<HourlyViewHolder>() {
-    override fun areItemsTheSame(oldItem: HourlyViewHolder, newItem: HourlyViewHolder): Boolean {
-        return oldItem.hourEpoch == newItem.hourEpoch
-    }
+/** Data class for hourly item display. */
+data class HourlyItem(
+    val position: Int,
+    val time: String,
+    val temp: String,
+    val condition: String,
+    val precip: Double,
+    val wind: String
+)
 
-    override fun areContentsTheSame(oldItem: HourlyViewHolder, newItem: HourlyViewHolder): Boolean {
-        return oldItem.condition == newItem.condition &&
-            oldItem.temperature == newItem.temperature &&
-            oldItem.wind == newItem.wind &&
-            oldItem.amount == newItem.amount
-    }
+/** DiffUtil for hourly items. */
+class HourlyDiff : DiffUtil.ItemCallback<HourlyItem>() {
+    override fun areItemsTheSame(old: HourlyItem, new: HourlyItem): Boolean = old.position == new.position
+    override fun areContentsTheSame(old: HourlyItem, new: HourlyItem): Boolean = old == new
 }
 
-/** ViewHolder for hourly forecast rows with stable ID support. */
-class HourlyViewHolder(view: View) : RecyclerView.ViewHolder(view) {
-    val timeText: TextView = view.findViewById(R.id.timeText)
-    val emojiText: TextView = view.findViewById(R.id.emojiText)
-    val conditionText: TextView = view.findViewById(R.id.conditionText)
-    val temperatureText: TextView = view.findViewById(R.id.temperatureText)
-    val windText: TextView = view.findViewById(R.id.windText)
-
-    init {
-        view.setOnClickListener {
-            val forecast = forecasts[adapterPosition]
-            showDetailsDialog(it.context, forecast)
-        }
-    }
-}
-
-/** Adapter for the hourly RecyclerView with DiffUtil support. */
-class HourlyAdapter(private val forecasts: List<HourlyForecast>) : RecyclerView.Adapter<HourlyViewHolder>() {
+/** Adapter using ListAdapter. */
+class HourlyAdapter(
+    private val onItemClick: (HourlyItem) -> Unit
+) : ListAdapter<HourlyItem, HourlyViewHolder>(HourlyDiff()) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): HourlyViewHolder {
         val view = LayoutInflater.from(parent.context)
-            .inflate(R.layout.hourly_row, parent, false)
-        return HourlyViewHolder(view)
+            .inflate(android.R.layout.simple_list_item_2, parent, false)
+        return HourlyViewHolder(view, onItemClick)
     }
 
-    override fun getItemId(position: Int): Long {
-        // Return stable ID based on the hour epoch second
-        return forecasts[position].hourEpochSecond
-    }
-
-    override fun getItemCount(): Int = forecasts.size
-
-    fun updateList(newForecasts: List<HourlyForecast>) {
-        val diff = HourlyDiffUtil.calculateDiff(this, newForecasts)
-        dispatchUpdates(diff)
-    }
-
-    private fun dispatchUpdates(diff: DiffUtil.DiffResult) {
-        diff.runUpdates {
-            this@HourlyAdapter.notifyItemChanged(position, payload)
-        }
-        diff.runRemoved { position ->
-            notifyItemRemoved(position)
-        }
-        diff.runAdded { position ->
-            notifyItemInserted(position)
-        }
-        diff.runMoved { oldPosition, newPosition ->
-            notifyItemMoved(oldPosition, newPosition)
-        }
+    override fun onBindViewHolder(holder: HourlyViewHolder, position: Int) {
+        holder.bind(getItem(position))
     }
 }
 
-/** Data class for hourly forecast items. */
-data class HourlyForecast(
-    val hourEpochSecond: Long,
-    val timeLabel: String,
-    val condition: String,  // "Rain likely" or "Dry"
-    val temperature: String,  // e.g. "68°F"
-    val amount: String,  // rainfall amount
-    val wind: String  // wind speed/direction
-)
+/** ViewHolder for hourly items. */
+class HourlyViewHolder(
+    view: View,
+    private val onItemClick: (HourlyItem) -> Unit
+) : RecyclerView.ViewHolder(view) {
 
-/** Shows details dialog for a tapped hourly row. */
-fun showDetailsDialog(context: Context, forecast: HourlyForecast) {
-    val builder = AlertDialog.Builder(context)
-    builder.setTitle("Hourly Details")
-    builder.setMessage("Amount: ${forecast.amount}\nWind: ${forecast.wind}")
-    builder.setPositiveButton("OK", DialogInterface.OnClickListener { _, _ -> })
-    builder.show()
+    private val text1: TextView = view.findViewById(android.R.id.text1)
+    private val text2: TextView = view.findViewById(android.R.id.text2)
+
+    fun bind(item: HourlyItem) {
+        text1.text = "${item.time} · ${item.temp} · ${item.condition}"
+        text2.text = "Wind: ${item.wind}"
+        itemView.setOnClickListener { onItemClick(item) }
+    }
 }
