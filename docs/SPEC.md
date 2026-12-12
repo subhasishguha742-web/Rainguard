@@ -54,22 +54,18 @@ Manual device checklist (docs/DEVICE_TESTS.md): app open, backgrounded, screen l
 
 ## Android UI Development Rules
 
-Before making UI changes, read:
-- AI_IMPLEMENTATION_CONTEXT.md
-- UI_IMPLEMENTATION_PLAN.md
-- .claude/skills/taste-skill/SKILL.md
-- DESIGN.md (if present)
+Read before UI work: CLAUDE.md, docs/ui/LEDGER.md, docs/ui/DESIGN.md, .claude/skills/taste-skill/SKILL.md.
+Stack is locked: Kotlin, XML Views + ViewBinding, no Compose, no Node tooling.
+Priority: speed and lightness > ease of use > playful look > features.
 
-Use the installed Vercel Web Interface Guidelines
-and Awesome Design MD resources.
+Build discipline (non-negotiable):
+- Compile after every screen: .\gradlew.bat :app:compileDebugKotlin --console=plain 2>&1 | Select-String "^e:"
+- Never end a turn with a failing build or failing tests. Report the pass count from the result XMLs.
+- Never use Kotlin keywords as identifiers (when, in, is, object...).
+- Never add a dependency without proving the coordinates resolve in the build output.
+- Never claim a gate passed without evidence from a command that ran successfully.
+- Never use git add -f; run git status --short before every commit and confirm no build/ or .gradle/ paths.
+- Write files as UTF-8 without BOM; no mojibake.
 
-Use Playwright CLI where applicable.
-
-Always update AI_IMPLEMENTATION_CONTEXT.md
-and UI_IMPLEMENTATION_PLAN.md after major milestones.
-
-Performance and ease of use take priority
-over visual decoration.
-
-After context compaction, read the persistent
-implementation context before continuing.
+Verification: on-device checks (adb screencap, uiautomator dump) in Phase D. JVM screenshot tests only after the dependency is verified.
+After context compaction, re-read CLAUDE.md, docs/ui/LEDGER.md and docs/ui/DESIGN.md before acting.
