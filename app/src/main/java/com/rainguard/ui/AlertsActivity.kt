@@ -186,6 +186,9 @@ class AlertsDiffCallback : DiffUtil.ItemCallback<AlertItem>() {
     override fun areContentsTheSame(oldItem: AlertItem, newItem: AlertItem): Boolean = oldItem == newItem
 }
 
+/** Type alias so tests can import AlertsDiffUtil independently of Android views. */
+typealias AlertsDiffUtil = AlertsDiffCallback
+
 /** Adapter using ListAdapter for DiffUtil support. */
 class AlertsAdapter(
     private val onItemClick: (AlertItem) -> Unit

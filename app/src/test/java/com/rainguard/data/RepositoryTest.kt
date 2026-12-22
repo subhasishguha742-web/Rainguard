@@ -361,4 +361,124 @@ class RepositoryTest {
         assertEquals(1, remaining.size)
         assertEquals("Keep", remaining.first().name)
     }
+
+    @Test
+    fun `getUpcomingAlerts returns active events for the location`() {
+        val now = Instant.now().epochSecond
+        val locationId = repo.upsertTestLocation("Test", 52.52, 13.41, now)
+
+        val alert = Alert(
+            locationId = locationId,
+            alertType = AlertType.RAIN,
+            severity = RainSeverity.WARNING,
+            probability = 60,
+            expectedRainfall = 0.2,
+            startTime = Instant.ofEpochSecond(now + 3600),
+            endTime = Instant.ofEpochSecond(now + 7200),
+            weatherCodes = listOf(61)
+        )
+        repo.applyDetectedEvents(locationId, now, listOf(alert))
+
+        val upcoming = repo.getUpcomingAlerts(locationId)
+        assertEquals(1, upcoming.size)
+        assertEquals("RAIN", upcoming.first().eventType)
+        assertEquals("Test", upcoming.first().locationName)
+    }
+
+    @Test
+    fun `getPastAlerts returns ended events for the location`() {
+        val now = Instant.now().epochSecond
+        val locationId = repo.upsertTestLocation("Test", 52.52, 13.41, now)
+
+        val alert = Alert(
+            locationId = locationId,
+            alertType = AlertType.STORM,
+            severity = RainSeverity.HIGH_CONFIDENCE,
+            probability = 90,
+            expectedRainfall = 5.0,
+            startTime = Instant.ofEpochSecond(now - 7200),
+            endTime = Instant.ofEpochSecond(now - 3600),
+            weatherCodes = listOf(63, 95)
+        )
+        repo.applyDetectedEvents(locationId, now, listOf(alert))
+        repo.applyDetectedEvents(locationId, now + 3600, emptyList())
+
+        val past = repo.getPastAlerts(locationId)
+        assertEquals(1, past.size)
+        assertEquals("STORM", past.first().eventType)
+        assertEquals("Test", past.first().locationName)
+    }
+
+    @Test
+    fun `getUpcomingAlerts excludes ended events`() {
+        val now = Instant.now().epochSecond
+        val locationId = repo.upsertTestLocation("Test", 52.52, 13.41, now)
+
+        val pastAlert = Alert(
+            locationId = locationId,
+            alertType = AlertType.DRIZZLE,
+            severity = RainSeverity.WARNING,
+            probability = 40,
+            expectedRainfall = 0.1,
+            startTime = Instant.ofEpochSecond(now - 7200),
+            endTime = Instant.ofEpochSecond(now - 3600),
+            weatherCodes = listOf(55)
+        )
+        repo.applyDetectedEvents(locationId, now, listOf(pastAlert))
+        repo.applyDetectedEvents(locationId, now + 3600, emptyList())
+
+        val futureAlert = Alert(
+            locationId = locationId,
+            alertType = AlertType.RAIN,
+            severity = RainSeverity.WARNING,
+            probability = 60,
+            expectedRainfall = 0.2,
+            startTime = Instant.ofEpochSecond(now + 3600),
+            endTime = Instant.ofEpochSecond(now + 7200),
+            weatherCodes = listOf(61)
+        )
+        repo.applyDetectedEvents(locationId, now + 7200, listOf(futureAlert))
+
+        val upcoming = repo.getUpcomingAlerts(locationId)
+        assertEquals(1, upcoming.size)
+        assertEquals("RAIN", upcoming.first().eventType)
+    }
+
+    @Test
+    fun `getPastAlerts excludes active future events`() {
+        val now = Instant.now().epochSecond
+        val locationId = repo.upsertTestLocation("Test", 52.52, 13.41, now)
+
+        // Ended event only - no future event
+        val pastAlert = Alert(
+            locationId = locationId,
+            alertType = AlertType.DRIZZLE,
+            severity = RainSeverity.WARNING,
+            probability = 40,
+            expectedRainfall = 0.1,
+            startTime = Instant.ofEpochSecond(now - 7200),
+            endTime = Instant.ofEpochSecond(now - 3600),
+            weatherCodes = listOf(55)
+        )
+        repo.applyDetectedEvents(locationId, now - 3600, listOf(pastAlert))
+        repo.applyDetectedEvents(locationId, now, emptyList()) // Force transition
+
+        val past = repo.getPastAlerts(locationId)
+        assertEquals(1, past.size)
+        assertEquals("DRIZZLE", past.first().eventType)
+    }
+
+    @Test
+    fun `getUpcomingAlerts returns empty list when none active`() {
+        val now = Instant.now().epochSecond
+        val locationId = repo.upsertTestLocation("Test", 52.52, 13.41, now)
+        assertTrue(repo.getUpcomingAlerts(locationId).isEmpty())
+    }
+
+    @Test
+    fun `getPastAlerts returns empty list when none ended`() {
+        val now = Instant.now().epochSecond
+        val locationId = repo.upsertTestLocation("Test", 52.52, 13.41, now)
+        assertTrue(repo.getPastAlerts(locationId).isEmpty())
+    }
 }

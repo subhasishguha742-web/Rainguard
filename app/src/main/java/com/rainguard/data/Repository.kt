@@ -235,6 +235,70 @@ class Repository(private val db: Db) {
 
     // ---------- alerts (dedupe key: event_id, location_id, alert_type, stage) ---
 
+    /** Upcoming events: active events whose [start_time] is in the future, ordered by start time. */
+    data class AlertRow(
+        val id: Long, val eventType: String, val severity: String,
+        val probability: Int, val expectedRain: Double,
+        val startEpoch: Long, val endEpoch: Long, val locationName: String
+    )
+
+    /** Get upcoming (un-ended, future) alerts for a location. */
+    fun getUpcomingAlerts(locationId: Long): List<AlertRow> =
+        db.writableDatabase.rawQuery(
+            "SELECT e.id, e.event_type, e.severity, e.max_probability, " +
+                "e.expected_precipitation, e.start_time, e.end_time, " +
+                "COALESCE(l.name, 'this location') AS location_name " +
+                "FROM weather_events e " +
+                "LEFT JOIN locations l ON l.id = e.location_id " +
+                "WHERE e.location_id = ? AND e.status = 'active' " +
+                "AND e.end_time > ? " +
+                "ORDER BY e.start_time ASC",
+            arrayOf(locationId.toString(), Instant.now().epochSecond.toString())
+        ).use {
+            buildList {
+                while (it.moveToNext()) {
+                    add(AlertRow(
+                        it.getLong(0),
+                        it.getString(1),
+                        it.getString(2),
+                        it.getInt(3),
+                        it.getDouble(4),
+                        it.getLong(5),
+                        it.getLong(6),
+                        it.getString(7)
+                    ))
+                }
+            }
+        }
+
+    /** Get ended/processed alerts for a location (history). */
+    fun getPastAlerts(locationId: Long): List<AlertRow> =
+        db.writableDatabase.rawQuery(
+            "SELECT e.id, e.event_type, e.severity, e.max_probability, " +
+                "e.expected_precipitation, e.start_time, e.end_time, " +
+                "COALESCE(l.name, 'this location') AS location_name " +
+                "FROM weather_events e " +
+                "LEFT JOIN locations l ON l.id = e.location_id " +
+                "WHERE e.location_id = ? AND e.status = 'ended' " +
+                "ORDER BY e.end_time DESC",
+            arrayOf(locationId.toString())
+        ).use {
+            buildList {
+                while (it.moveToNext()) {
+                    add(AlertRow(
+                        it.getLong(0),
+                        it.getString(1),
+                        it.getString(2),
+                        it.getInt(3),
+                        it.getDouble(4),
+                        it.getLong(5),
+                        it.getLong(6),
+                        it.getString(7)
+                    ))
+                }
+            }
+        }
+
     /**
      * Record a reminder. Returns the row id, or null when a row with the same
      * (event, location, type, stage) already exists — the caller must not send

@@ -1,75 +1,70 @@
 package com.rainguard.ui
 
-import com.rainguard.ui.HourlyAdapter.HourlyForecast
-import org.junit.Test
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Test
 
 class HourlyDiffUtilTest {
 
-    @Test
-    fun `areItemsTheSame returns true for same epoch second`() {
-        val old = HourlyViewHolder_(newHourlyRow(3600))
-        val new_ = HourlyViewHolder_(newHourlyRow(3600))
-        assertTrue(HourlyDiffUtil.areItemsTheSame(old, new_))
-    }
+    private val diff = HourlyDiff()
 
-    @Test
-    fun `areItemsTheSame returns false for different epoch second`() {
-        val old = HourlyViewHolder_(newHourlyRow(3600))
-        val new_ = HourlyViewHolder_(newHourlyRow(7200))
-        assertFalse(HourlyDiffUtil.areItemsTheSame(old, new_))
-    }
-
-    @Test
-    fun `areContentsTheSame returns true for identical data`() {
-        val old = HourlyViewHolder_(newHourlyRow(3600, "6 PM", "Rain likely", "68°F", "0.2in", "10 km/h"))
-        val new_ = HourlyViewHolder_(newHourlyRow(3600, "6 PM", "Rain likely", "68°F", "0.2in", "10 km/h"))
-        assertTrue(HourlyDiffUtil.areContentsTheSame(old, new_))
-    }
-
-    @Test
-    fun `areContentsTheSame returns false for different condition`() {
-        val old = HourlyViewHolder_(newHourlyRow(3600, "6 PM", "Rain likely", "68°F", "0.2in", "10 km/h"))
-        val new_ = HourlyViewHolder_(newHourlyRow(3600, "6 PM", "Dry", "68°F", "0.2in", "10 km/h"))
-        assertFalse(HourlyDiffUtil.areContentsTheSame(old, new_))
-    }
-
-    @Test
-    fun `areContentsTheSame returns false for different temperature`() {
-        val old = HourlyViewHolder_(newHourlyRow(3600, "6 PM", "Rain likely", "68°F", "0.2in", "10 km/h"))
-        val new_ = HourlyViewHolder_(newHourlyRow(3600, "6 PM", "Rain likely", "72°F", "0.2in", "10 km/h"))
-        assertFalse(HourlyDiffUtil.areContentsTheSame(old, new_))
-    }
-
-    @Test
-    fun `areContentsTheSame returns false for different wind`() {
-        val old = HourlyViewHolder_(newHourlyRow(3600, "6 PM", "Rain likely", "68°F", "0.2in", "10 km/h"))
-        val new_ = HourlyViewHolder_(newHourlyRow(3600, "6 PM", "Rain likely", "68°F", "0.2in", "20 km/h"))
-        assertFalse(HourlyDiffUtil.areContentsTheSame(old, new_))
-    }
-
-    @Test
-    fun `areContentsTheSame returns false for different amount`() {
-        val old = HourlyViewHolder_(newHourlyRow(3600, "6 PM", "Rain likely", "68°F", "0.2in", "10 km/h"))
-        val new_ = HourlyViewHolder_(newHourlyRow(3600, "6 PM", "Rain likely", "68°F", "0.5in", "10 km/h"))
-        assertFalse(HourlyDiffUtil.areContentsTheSame(old, new_))
-    }
-
-    private fun newHourlyRow(
-        epochSecond: Long = 3600,
-        timeLabel: String = "6 PM",
+    private fun makeItem(
+        position: Int = 0,
+        time: String = "6:00 PM",
+        temp: String = "68°F",
         condition: String = "Rain likely",
-        temperature: String = "68°F",
-        amount: String = "0.2in",
+        precip: Double = 0.2,
         wind: String = "10 km/h"
-    ): HourlyForecast = HourlyForecast(
-        hourEpochSecond = epochSecond,
-        timeLabel = timeLabel,
-        condition = condition,
-        temperature = temperature,
-        amount = amount,
-        wind = wind
-    )
+    ) = HourlyItem(position, time, temp, condition, precip, wind)
+
+    @Test
+    fun areItemsTheSame_samePosition_returnsTrue() {
+        assertTrue(diff.areItemsTheSame(makeItem(position = 5), makeItem(position = 5)))
+    }
+
+    @Test
+    fun areItemsTheSame_differentPosition_returnsFalse() {
+        assertFalse(diff.areItemsTheSame(makeItem(position = 5), makeItem(position = 10)))
+    }
+
+    @Test
+    fun areContentsTheSame_identicalData_returnsTrue() {
+        val item = makeItem()
+        assertTrue(diff.areContentsTheSame(item, item))
+    }
+
+    @Test
+    fun areContentsTheSame_differentCondition_returnsFalse() {
+        val old = makeItem(condition = "Rain likely")
+        val new = makeItem(condition = "Dry")
+        assertFalse(diff.areContentsTheSame(old, new))
+    }
+
+    @Test
+    fun areContentsTheSame_differentTemperature_returnsFalse() {
+        val old = makeItem(temp = "68°F")
+        val new = makeItem(temp = "72°F")
+        assertFalse(diff.areContentsTheSame(old, new))
+    }
+
+    @Test
+    fun areContentsTheSame_differentWind_returnsFalse() {
+        val old = makeItem(wind = "10 km/h")
+        val new = makeItem(wind = "20 km/h")
+        assertFalse(diff.areContentsTheSame(old, new))
+    }
+
+    @Test
+    fun areContentsTheSame_differentPrecip_returnsFalse() {
+        val old = makeItem(precip = 0.2)
+        val new = makeItem(precip = 0.5)
+        assertFalse(diff.areContentsTheSame(old, new))
+    }
+
+    @Test
+    fun areContentsTheSame_differentTime_returnsFalse() {
+        val old = makeItem(time = "6:00 PM")
+        val new = makeItem(time = "7:00 PM")
+        assertFalse(diff.areContentsTheSame(old, new))
+    }
 }
