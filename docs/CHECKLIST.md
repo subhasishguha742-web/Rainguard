@@ -1,3 +1,7 @@
+> **Historical record:** Performance targets and measurements below
+> document earlier development phases. They are not current pass/fail
+> limits. Follow `docs/ENGINEERING_STANDARDS.md` for current requirements.
+> Historical measurements must not be presented as current build evidence.
 # RainGuard Progress
 
 ## Phase 1 Complete - Kotlin Native Implementation

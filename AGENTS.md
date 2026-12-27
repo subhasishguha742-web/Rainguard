@@ -206,3 +206,19 @@ graphify merge <dirA> <dirB> ...  # one-shot merge of built project graphs (--ou
   may already be available. Otherwise run `graphify <path> --mcp` — same underlying logic,
   tool-call interface instead of stdout.
 <!-- <<< graphify <<< -->
+
+## Binding RainGuard Product Direction
+
+Before implementing or reviewing features, read:
+
+- docs/ENGINEERING_STANDARDS.md
+- docs/COMPOSE_MIGRATION_PLAN.md
+
+These are the authoritative product and engineering requirements.
+
+The desired end-state UI is Jetpack Compose, not XML screen layouts.
+
+Migrate screens incrementally and preserve existing business logic.
+
+Do not impose obsolete numeric APK, startup or RAM budgets.
+Do not claim completion without actual verification evidence.
