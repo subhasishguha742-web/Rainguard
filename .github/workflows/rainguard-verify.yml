@@ -1,0 +1,161 @@
+name: RainGuard Verification
+
+on:
+  push:
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rainguard-verification-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: RainGuard Android verification
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+        with:
+          packages: platform-tools
+
+      - name: Install required Android SDK packages
+        run: |
+          sdkmanager --install \
+            "platforms;android-34" \
+            "build-tools;34.0.0"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-provider: basic
+
+      - name: Verify build environment
+        run: |
+          java --version
+          bash ./gradlew --version
+          sdkmanager --list_installed
+
+      - name: Clean previous build outputs
+        run: |
+          bash ./gradlew --no-daemon clean
+
+      - name: Execute fresh tests and Release build
+        run: |
+          bash ./gradlew \
+            --no-daemon \
+            --stacktrace \
+            --rerun-tasks \
+            :app:testDebugUnitTest \
+            :app:testReleaseUnitTest \
+            :app:assembleRelease
+
+      - name: Verify actual test reports
+        run: |
+          python3 - <<'PY'
+          import glob
+          import sys
+          import xml.etree.ElementTree as ET
+
+          variants = [
+              "testDebugUnitTest",
+              "testReleaseUnitTest"
+          ]
+
+          failed = False
+
+          for variant in variants:
+              pattern = f"app/build/test-results/{variant}/TEST-*.xml"
+              files = glob.glob(pattern)
+
+              if not files:
+                  print(f"FAIL: No reports found for {variant}")
+                  failed = True
+                  continue
+
+              totals = {
+                  "tests": 0,
+                  "failures": 0,
+                  "errors": 0,
+                  "skipped": 0
+              }
+
+              for filename in files:
+                  root = ET.parse(filename).getroot()
+
+                  suites = (
+                      [root] if root.tag == "testsuite"
+                      else root.findall(".//testsuite")
+                  )
+
+                  for suite in suites:
+                      for key in totals:
+                          totals[key] += int(
+                              suite.attrib.get(key, "0")
+                          )
+
+              print(f"\n{variant}")
+              print(f"Report files: {len(files)}")
+              print(f"Tests: {totals['tests']}")
+              print(f"Failures: {totals['failures']}")
+              print(f"Errors: {totals['errors']}")
+              print(f"Skipped: {totals['skipped']}")
+
+              if totals["tests"] < 100:
+                  print("FAIL: Test count below approved baseline")
+                  failed = True
+
+              if totals["failures"] > 0 or totals["errors"] > 0:
+                  print("FAIL: Test failures detected")
+                  failed = True
+
+              if totals["skipped"] > 0:
+                  print("FAIL: Skipped tests detected")
+                  failed = True
+
+          if failed:
+              sys.exit(1)
+
+          print("\nALL TEST REPORT CHECKS PASSED")
+          PY
+
+      - name: Verify Release APK artifact
+        run: |
+          APK="app/build/outputs/apk/release/app-release-unsigned.apk"
+
+          test -s "$APK"
+
+          echo "RELEASE APK EXISTS"
+          stat -c "APK size: %s bytes" "$APK"
+          sha256sum "$APK"
+
+      - name: Upload verification evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rainguard-verification-${{ github.run_id }}
+          path: |
+            app/build/test-results/testDebugUnitTest/
+            app/build/test-results/testReleaseUnitTest/
+            app/build/reports/tests/
+            app/build/outputs/apk/release/*.apk
+          if-no-files-found: warn
+          retention-days: 14

@@ -1,0 +1,27 @@
+[submodule "TokenEconomizer"]
+    path = TokenEconomizer
+    url = https://github.com/microsoft/TokenEconomizer.git
+
+[submodule "awesome-design-md"]
+    path = awesome-design-md
+    url = https://github.com/VoltAgent/awesome-design-md.git
+
+[submodule "markitdown"]
+    path = markitdown
+    url = https://github.com/microsoft/markitdown.git
+
+[submodule "playwright-cli"]
+    path = playwright-cli
+    url = https://github.com/microsoft/playwright-cli.git
+
+[submodule "ponytail"]
+    path = ponytail
+    url = https://github.com/DietrichGebert/ponytail
+
+[submodule "taste-skill"]
+    path = taste-skill
+    url = https://github.com/Leonxlnx/taste-skill.git
+
+[submodule "web-interface-guidelines"]
+    path = web-interface-guidelines
+    url = https://github.com/vercel-labs/web-interface-guidelines.git

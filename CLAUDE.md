@@ -1,3 +1,21 @@
+## Binding Project Direction
+
+The authoritative product and engineering requirements are:
+
+- `docs/ENGINEERING_STANDARDS.md`
+- `docs/COMPOSE_MIGRATION_PLAN.md`
+
+These documents supersede older conflicting numeric performance budgets.
+
+Build RainGuard to be lightweight, fast, battery-efficient and reliable on older Android devices.
+
+All user-facing application screens must ultimately use Jetpack Compose.
+
+Do not introduce new XML-based screen layouts. Migrate existing XML screens incrementally, preserving the existing application logic and behavior.
+
+Do not claim performance improvements without real measurements.
+Do not claim UI migration is complete without working screens and verification evidence.
+
 ## Knowledge retrieval order (MANDATORY)
 1. For any codebase question, run `graphify query "<q>"` / `graphify explain "X"` / `graphify path "A" "B"` first, and read relevant notes in `obsidian-vault/`.
 2. Read or grep source files ONLY if the graph/vault has no answer or is insufficient. Say which one you fell back to and why.
@@ -22,16 +40,9 @@ Full spec: docs/SPEC.md (read relevant sections only). Progress: docs/CHECKLIST.
 ## Commands
 gradlew test | gradlew assembleDebug | adb install -r app/build/outputs/apk/debug/*.apk | adb logcat
 
-## Budgets (measure on my 2019 phone, report real numbers)
-Release APK < 10 MB; cold start < 1.5 s; idle RAM < 100 MB; background run < 10 s, one request per location.
 
 ## Workflow (per phase)
 Plan (≤10 lines) → inspect → implement → test → report (files changed, test output, limits) → update CHECKLIST → stop for approval.
-## Budgets (verify on a real low-end device, report actual numbers)
-- Release APK size, per architecture: report; target < 30 MB
-- Cold start to first screen: target < 3 s
-- Idle RAM in foreground: report; target < 150 MB
-- Background run: < 10 s, one network call per location, no wakelock beyond the run
 - minSdk: lowest that dependencies allow (aim for 24); build arm64-v8a + armeabi-v7a
 
 ## Android UI Development Rules
@@ -62,14 +73,11 @@ Build the complete native UI for RainGuard. Priority order is strict and never t
 downward: (1) speed and lightness, (2) ease of use, (3) playful personality,
 (4) feature completeness.
 
-**Hard budgets, measured on the Mi A3 over adb, recorded in docs/ui/LEDGER.md:**
-- APK <= 3 MB (release, signed)
-- Cold start <= 350 ms
-- Idle RAM, foreground <= 50 MB PSS
-- 60 fps: no jank on scroll or transitions
-- Zero heavy libraries: no Lottie, no image-loading libs, no icon packs. Vector drawables
-  and code-drawn shapes only.
-- Motion = transform/alpha only, <= 200 ms.
+**UI quality direction:** Build an attractive, modern, clean, readable and easy-to-use Jetpack Compose interface. Prioritize responsiveness, accessibility and low overhead.
+- Use Jetpack Compose for all user-facing screens; do not add new XML screen layouts.
+- Migrate existing XML screens incrementally, preserving behavior, navigation and business logic.
+- Prefer lightweight native and Compose components, vector assets where appropriate, and restrained animations.
+- Add dependencies only when justified; evaluate their impact on startup, memory, APK size and compatibility.
 
 **Phases:** 0 docs + toolkit decision -> 1 theme from DESIGN.md -> 2 onboarding +
 permissions -> 3 Home -> 4 Alert detail -> 5 Locations -> 6 Weather history ->
